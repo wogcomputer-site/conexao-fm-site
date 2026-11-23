@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://conexaofm-site.pages.dev/sitemap.xml
