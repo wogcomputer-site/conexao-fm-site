@@ -49,8 +49,8 @@
         </div>
         <div class="player-controls"><label for="volume">VOLUME</label><input id="volume" type="range" min="0" max="1" step=".05" value=".8"><span id="volumeValue">80%</span></div>
         <audio id="audioPlayer" preload="none"></audio>
-        <div class="player-note">A transmissão pública será ativada após a configuração da fonte de áudio. Nesta versão, o player permite testar arquivos de áudio locais no seu próprio navegador.</div>
-        <div class="local-test"><label class="file-label" for="localAudio">TESTAR MÚSICA LOCAL</label><input id="localAudio" type="file" accept="audio/*" multiple><button type="button" class="queue-clear" id="clearQueue">LIMPAR FILA</button><span id="queueInfo">Adicione arquivos à fila sem interromper a faixa atual.</span></div>
+        <div class="player-note">A transmissão oficial será conectada ao servidor AzuraCast na etapa de integração. O player público não permite enviar ou administrar arquivos de áudio.</div>
+        
       </div>
     </section>
 
@@ -103,7 +103,26 @@
 
   <footer class="site-footer">
     <div class="footer-main"><div><strong class="footer-brand">RÁDIO CONEXÃO<span>FM</span></strong><p>A Rádio que Conecta Você!</p><span>Vitória – Espírito Santo | Brasil</span></div><div class="footer-contact"><a href="https://wa.me/5527996660570" target="_blank" rel="noopener">WhatsApp: (27) 9 9666-0570</a><a href="https://www.instagram.com/conexaofm.ofc/" target="_blank" rel="noopener">Instagram: @conexaofm.ofc</a></div></div>
-    <div class="footer-bottom"><span>© <span id="year"></span> Rádio Conexão FM. Todos os direitos reservados.</span><div class="developer"><span>Desenvolvimento:</span><img src="assets/wog-logo.webp" alt="WOG COMPUTER"><strong>WOG COMPUTER</strong><a href="https://wa.me/5527997589719" target="_blank" rel="noopener">(27) 9 9758-9719</a></div></div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> Rádio Conexão FM. Todos os direitos reservados.</span>
+      <div class="footer-signature">
+        <div class="developer">
+          <span class="credit-label">Desenvolvimento</span>
+          <a class="wog-credit" href="https://wogcomputer.com.br/" target="_blank" rel="noopener" aria-label="Visitar WOG COMPUTER">
+            <img src="assets/wog-logo.webp" alt="Logo WOG COMPUTER">
+            <strong>WOG COMPUTER</strong>
+          </a>
+          <a href="https://wa.me/5527997589719" target="_blank" rel="noopener">(27) 9 9758-9719</a>
+          <a href="https://wogcomputer.com.br/" target="_blank" rel="noopener">wogcomputer.com.br</a>
+        </div>
+        <div class="wagner-credit">
+          <strong>Wagner Garcia</strong>
+          <span>Gerente de Projetos de TI</span>
+          <span>Gerente de Marketing e Publicidade</span>
+          <span>Diretor Executivo · CIO</span>
+        </div>
+      </div>
+    </div>
   </footer>
   <a class="whatsapp-float" href="https://wa.me/5527996660570?text=Ol%C3%A1%2C%20R%C3%A1dio%20Conex%C3%A3o%20FM!" target="_blank" rel="noopener" aria-label="Fale com a Rádio pelo WhatsApp"><img src="assets/whatsapp-icon.webp" alt=""></a>
   <script src="app.js"></script>
