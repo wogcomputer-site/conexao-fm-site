@@ -1,49 +1,55 @@
-# Rádio Conexão FM — versão 1.0.0
+# Rádio Conexão FM — versão 1.1.0
 
-Site estático responsivo para publicação gratuita no Cloudflare Pages.
+Projeto de expansão digital da Rádio Conexão FM: rádio web, vitrine comercial, integração comunitária e presença institucional.
 
-## Melhorias funcionais e visuais — versão mantida em 1.0.0
-- Logotipo circular transparente no menu, player e seção Sobre.
-- Banner institucional completo em marca-d'água, sem cortar a frase ou o Instagram.
-- Contato da rádio padronizado em (27) 9 9666-0570.
-- Contato WOG COMPUTER reservado ao rodapé: (27) 9 9758-9719.
-- Botão de WhatsApp sem círculo verde externo.
-- Compartilhamento nativo do dispositivo, com alternativa de copiar o link.
-- Player local com fila: adicionar músicas não interrompe a faixa atual; a próxima faixa começa quando a atual termina.
-- Limpeza da fila futura sem interromper a faixa atual.
+## Diretrizes desta versão
+- Preservar a identidade visual azul-marinho, azul luminoso e amarelo da Rádio Conexão FM.
+- Manter o rodapé e a identificação da WOG COMPUTER, incluindo logo, telefone e site.
+- Acrescentar assinatura institucional de Wagner Garcia sem competir visualmente com a marca desenvolvedora.
+- Remover controles públicos de seleção de arquivos de áudio. A operação de programação pertence ao painel administrativo protegido.
+- Corrigir o formulário de participação para direcionar ao WhatsApp oficial da Rádio: (27) 9 9666-0570.
+- InfinitePay será o meio de pagamento inicial da Loja Conexão FM. A integração deverá confirmar pagamentos por notificação e verificação server-side; nunca confiar apenas no clique no botão de compra.
 
-## Limitações técnicas importantes
-1. **Músicas locais:** os arquivos selecionados ficam somente no navegador/dispositivo do operador. Os visitantes não recebem essa biblioteca. A reprodução termina se a aba/janela do player for fechada.
-2. **Transmissão pública contínua:** ainda não está conectada. Requer fonte de streaming na internet e serviço de transmissão. Não simulamos uma rádio ao vivo com o player local.
-3. **Player independente:** uma janela separada pode tocar enquanto o ouvinte navega no site. Se a janela ou navegador forem encerrados, a reprodução para. Pop-ups podem exigir autorização do usuário.
-4. **Audiência em tempo real:** não há contador nesta versão. A contagem confiável exige backend com presença periódica, expiração de sessões e prevenção de duplicidade. O painel deve exigir autenticação; nenhum segredo deve ficar no JavaScript público.
-5. **Painel administrativo:** ainda não implantado. Biblioteca centralizada, pedidos, programação, controle de transmissão e audiência precisam de backend e autenticação.
-6. **Microfone ao vivo:** requer servidor/serviço de ingestão e distribuição de áudio. A alternância entre automação musical e microfone deve ocorrer na fonte de transmissão do servidor, não no navegador de um único operador.
-7. **Pedidos:** o formulário abre o WhatsApp oficial e não armazena pedidos em banco de dados.
-8. **Segurança:** visitantes podem visualizar o site, mas isso não lhes dá permissão para alterar o repositório ou a publicação. A edição depende das permissões da conta GitHub. Um repositório público expõe o código-fonte; nunca inclua senhas, tokens ou chaves privadas.
-9. **Compartilhamento:** usa o menu nativo do sistema/navegador. Os aplicativos disponíveis dependem do dispositivo e dos aplicativos instalados.
+## Módulos previstos
+1. Institucional e navegação em páginas independentes.
+2. Player público conectado ao stream AzuraCast, com player compacto e janela independente.
+3. Painel administrativo privado e integração com AzuraCast.
+4. Loja Conexão FM com categorias, produtos, estoque, clientes, pedidos e checkout InfinitePay.
+5. Comunidade Conexão para eventos, igrejas, festas e publicações com até três fotos.
+6. Patrocinadores com logos, chamadas, links e rotação automática.
+7. Conteúdo editorial, vídeos e podcasts.
+8. Privacidade, segurança e controles LGPD.
 
-## Publicação gratuita no Cloudflare Pages
-1. Crie um repositório GitHub `conexao-fm-site`.
-2. Envie todos os arquivos e pastas para a raiz do repositório.
-3. Cloudflare → Workers & Pages → Create application → Pages → Connect to Git.
-4. Selecione `conexao-fm-site`.
-5. Framework preset: `None`.
-6. Build command: vazio.
-7. Build output directory: `/` (raiz).
-8. Salve e aguarde a publicação. O endereço será semelhante a `https://conexao-fm-site.pages.dev`, se disponível.
+## Arquitetura planejada
+- Cloudflare Pages para o site público.
+- Cloudflare Workers para APIs e operações server-side.
+- Cloudflare D1 para cadastros e registros transacionais.
+- Cloudflare R2 para imagens e arquivos públicos autorizados.
+- Secrets/variáveis protegidas para credenciais de serviços externos.
+- AzuraCast como plataforma de automação e streaming; o site não recria a administração da estação.
 
-## Próximas etapas
-1. Publicar e validar desktop e celular.
-2. Testar player local, fila e inclusão de músicas sem interrupção.
-3. Escolher serviço de streaming gratuito ou dentro de limite gratuito.
-4. Implementar painel privado e backend com autenticação.
-5. Implementar biblioteca centralizada, pedidos e grade.
-6. Integrar automação musical e entrada/saída de locução ao vivo.
-7. Implementar audiência administrativa com sessões temporárias.
-8. Avaliar Cloudflare R2 Free e monitorar limites e possíveis cobranças.
+## Limites e integrações pendentes
+- A URL pública do stream e o endpoint de metadados AzuraCast precisam ser confirmados antes de ativar o player.
+- A URL administrativa do AzuraCast precisa ser confirmada antes de publicar o atalho no painel.
+- InfinitePay requer credenciais e configuração de webhook no backend. As chaves não podem ser inseridas no JavaScript público.
+- O checkout só deve marcar pedidos como pagos após validação server-side do evento com a API de verificação de pagamento.
+- O cálculo de frete dependerá da definição de transportadora/provedor e credenciais correspondentes.
+- Recursos administrativos não devem ser simulados com armazenamento local no navegador.
 
-## Contatos
+## Publicação e validação
+A branch de trabalho definida para esta implantação é `main`, no repositório `wogcomputer-site/conexao-fm-site`, integrado ao Cloudflare Pages `conexao-fm-site`.
+
+Cada etapa deve ser testada em desktop e dispositivos móveis. Registrar nos commits o escopo real da alteração e não declarar integração concluída antes de testes funcionais.
+
+## Contatos oficiais
 - Rádio Conexão FM: (27) 9 9666-0570
 - Instagram: https://www.instagram.com/conexaofm.ofc/
+- WOG COMPUTER: https://wogcomputer.com.br/
 - Desenvolvimento WOG COMPUTER: (27) 9 9758-9719
+
+## Histórico
+### v1.1.0 — fundação da expansão digital
+- Atualização da apresentação institucional e dos créditos profissionais.
+- Remoção dos controles de áudio local expostos ao público.
+- Correção do destino do formulário de participação para o WhatsApp oficial da Rádio.
+- Registro da arquitetura e dos módulos previstos para a expansão.
