@@ -29,3 +29,15 @@
  .btn{padding:12px 15px}
  .whatsapp-float,.whatsapp-float img{width:52px;height:52px}
 }
+
+/* Rádio Conexão FM v1.1.0 — assinatura institucional */
+.footer-signature{display:flex;align-items:center;gap:34px;flex-wrap:wrap}
+.developer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.developer .credit-label{font-size:9px;color:#8298b8;text-transform:uppercase;letter-spacing:1px}
+.developer .wog-credit{display:flex;align-items:center;gap:7px}
+.developer .wog-credit img{width:34px;height:34px;object-fit:contain}
+.wagner-credit{display:flex;flex-direction:column;gap:2px;padding-left:22px;border-left:1px solid #263b5d}
+.wagner-credit strong{font-size:12px;color:#f2f6ff;letter-spacing:.3px}
+.wagner-credit span{font-size:9px;color:#91a6c5}
+.player-note{line-height:1.6}
+@media(max-width:700px){.footer-signature{gap:18px}.wagner-credit{padding-left:0;border-left:0;border-top:1px solid #263b5d;padding-top:12px;width:100%}.developer{gap:7px}}
