@@ -13,12 +13,13 @@ Projeto de expansão digital da Rádio Conexão FM: rádio web, vitrine comercia
 ## Módulos previstos
 1. Institucional e navegação em páginas independentes.
 2. Player público conectado ao stream AzuraCast, com player compacto e janela independente.
-3. Painel administrativo privado e integração com AzuraCast.
-4. Loja Conexão FM com categorias, produtos, estoque, clientes, pedidos e checkout InfinitePay.
-5. Comunidade Conexão para eventos, igrejas, festas e publicações com até três fotos.
-6. Patrocinadores com logos, chamadas, links e rotação automática.
-7. Conteúdo editorial, vídeos e podcasts.
-8. Privacidade, segurança e controles LGPD.
+3. Aplicativo Desktop Windows com janela própria, controles de reprodução e minimização para a bandeja do sistema (área próxima ao relógio).
+4. Painel administrativo privado e integração com AzuraCast.
+5. Loja Conexão FM com categorias, produtos, estoque, clientes, pedidos e checkout InfinitePay.
+6. Comunidade Conexão para eventos, igrejas, festas e publicações com até três fotos.
+7. Patrocinadores com logos, chamadas, links e rotação automática.
+8. Conteúdo editorial, vídeos e podcasts.
+9. Privacidade, segurança e controles LGPD.
 
 ## Arquitetura planejada
 - Cloudflare Pages para o site público.
