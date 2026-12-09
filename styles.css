@@ -57,3 +57,24 @@
 .feature-card p{font-size:12px;color:#b8c7df;margin:0;flex:1}
 .feature-card>span{font-size:9px;font-weight:800;letter-spacing:1px;color:var(--cyan);margin-top:8px}
 @media(max-width:700px){.page-hero{padding:55px 22px 42px}.feature-grid{grid-template-columns:1fr}.feature-card{padding:20px}}
+
+/* v1.1.2 — player persistente durante navegação */
+body{padding-bottom:88px}
+.persistent-player{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:14px;padding:10px max(5%,calc((100% - 1120px)/2));background:rgba(3,11,29,.97);border-top:1px solid #1d4b7d;box-shadow:0 -8px 28px #0006;backdrop-filter:blur(12px)}
+.persistent-art{width:48px;height:48px;object-fit:cover;border-radius:7px;border:1px solid #2b659a}
+.persistent-info{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.persistent-info strong{font-size:11px;letter-spacing:.8px;color:#f7faff}
+.persistent-info span{font-size:9px;letter-spacing:1px;color:#00c9ff}
+#persistentPlayButton{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:50%;background:linear-gradient(135deg,#00c9ff,#0873f1);color:white;font-size:17px;cursor:pointer}
+.persistent-volume{display:flex;align-items:center;gap:8px;color:#91a8c9;font-size:9px;font-weight:800}
+.persistent-volume input{width:105px;accent-color:#00c9ff}
+@media(max-width:700px){
+ body{padding-bottom:78px}
+ .persistent-player{gap:10px;padding:8px 14px}
+ .persistent-art{width:40px;height:40px}
+ .persistent-info strong{font-size:9px}
+ .persistent-info span{font-size:8px;letter-spacing:.4px}
+ #persistentPlayButton{width:40px;height:40px;flex-basis:40px}
+ .persistent-volume{gap:4px}
+ .persistent-volume input{width:62px}
+}
