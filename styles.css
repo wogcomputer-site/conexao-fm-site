@@ -101,3 +101,26 @@ body{padding-bottom:0!important}
  #mainNav{top:70px}
 }
 @media(max-width:380px){.brand small{display:none}.brand strong{font-size:17px}.header-radio-player{padding:3px 5px}.header-radio-name{font-size:7px}}
+
+/* v1.1.4 — identidade do player e metadados da faixa */
+.header-radio-player{margin-left:24px;margin-right:auto;min-width:205px;max-width:285px;justify-content:flex-start}
+.header-radio-copy{display:flex;flex-direction:column;gap:3px;min-width:0;overflow:hidden}
+.header-radio-top{display:flex;align-items:center;gap:8px;line-height:1}
+.header-radio-top strong{font-size:10px;font-weight:800;letter-spacing:1px;color:#f7faff}
+.header-radio-top em{font-size:8px;font-style:normal;font-weight:800;letter-spacing:1px;color:#ffc400}
+.header-radio-name{display:none}
+.header-radio-copy small{display:block;max-width:205px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;font-weight:600;letter-spacing:.25px;color:#00c9ff}
+@media(max-width:900px){
+ .header-radio-player{margin-left:14px;margin-right:auto;min-width:175px;max-width:210px}
+ .header-radio-top strong{font-size:9px}
+ .header-radio-copy small{font-size:7px;max-width:155px}
+}
+@media(max-width:700px){
+ .header-radio-player{margin:0 auto 0 8px;min-width:0;max-width:165px;padding:4px 6px}
+ .header-radio-player button{width:31px;height:31px;flex-basis:31px}
+ .header-radio-top{gap:5px}
+ .header-radio-top strong{font-size:8px;letter-spacing:.5px}
+ .header-radio-top em{font-size:7px;letter-spacing:.5px}
+ .header-radio-copy small{font-size:6px;max-width:112px}
+}
+@media(max-width:380px){.header-radio-player{max-width:140px}.header-radio-copy small{max-width:90px}}
