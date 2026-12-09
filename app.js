@@ -1,17 +1,16 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const audio = $("#audioPlayer");
-const playButtons = [$("#playButton"), $("#persistentPlayButton")].filter(Boolean);
-const statusNodes = [$("#playerState"), $("#persistentState")].filter(Boolean);
+
 const nav = $("#mainNav");
 const menuToggle = $("#menuToggle");
 
 function paintPlayer() {
   const playing = audio && !audio.paused;
-  playButtons.forEach(button => {
+  [$("#playButton"), $("#persistentPlayButton")].filter(Boolean).forEach(button => {
     button.textContent = playing ? "Ⅱ" : "▶";
     button.setAttribute("aria-label", playing ? "Pausar rádio" : "Reproduzir rádio");
   });
-  statusNodes.forEach(node => {
+  [$("#playerState"), $("#persistentState")].filter(Boolean).forEach(node => {
     node.textContent = playing ? "TRANSMITINDO AO VIVO" : "PRONTA PARA SINTONIZAR";
   });
 }
@@ -20,7 +19,7 @@ async function toggleRadio() {
   if (audio.paused) {
     try { await audio.play(); }
     catch (error) {
-      statusNodes.forEach(node => node.textContent = "FALHA NA CONEXÃO — TENTE NOVAMENTE");
+      [$("#playerState"), $("#persistentState")].filter(Boolean).forEach(node => node.textContent = "FALHA NA CONEXÃO — TENTE NOVAMENTE");
       console.error("Falha ao iniciar a transmissão:", error);
     }
   } else audio.pause();
@@ -31,10 +30,13 @@ if (audio) {
   audio.addEventListener("play", paintPlayer);
   audio.addEventListener("pause", paintPlayer);
   audio.addEventListener("playing", paintPlayer);
-  audio.addEventListener("waiting", () => statusNodes.forEach(node => node.textContent = "CONECTANDO À TRANSMISSÃO…"));
-  audio.addEventListener("error", () => statusNodes.forEach(node => node.textContent = "TRANSMISSÃO INDISPONÍVEL"));
+  audio.addEventListener("waiting", () => [$("#playerState"), $("#persistentState")].filter(Boolean).forEach(node => node.textContent = "CONECTANDO À TRANSMISSÃO…"));
+  audio.addEventListener("error", () => [$("#playerState"), $("#persistentState")].filter(Boolean).forEach(node => node.textContent = "TRANSMISSÃO INDISPONÍVEL"));
 }
-playButtons.forEach(button => button.addEventListener("click", toggleRadio));
+document.addEventListener("click", event => {
+  const button = event.target.closest("#playButton, #persistentPlayButton");
+  if (button) { event.preventDefault(); toggleRadio(); }
+});
 const volume = $("#persistentVolume");
 if (volume && audio) volume.addEventListener("input", event => { audio.volume = Number(event.target.value); });
 
