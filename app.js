@@ -1,64 +1,123 @@
-const $ = (s) => document.querySelector(s);
+const $ = (selector, root = document) => root.querySelector(selector);
 const audio = $("#audioPlayer");
-const playButton = $("#playButton");
-const state = $("#playerState");
-const menuToggle = $("#menuToggle");
+const playButtons = [$("#playButton"), $("#persistentPlayButton")].filter(Boolean);
+const statusNodes = [$("#playerState"), $("#persistentState")].filter(Boolean);
 const nav = $("#mainNav");
+const menuToggle = $("#menuToggle");
+
+function paintPlayer() {
+  const playing = audio && !audio.paused;
+  playButtons.forEach(button => {
+    button.textContent = playing ? "Ⅱ" : "▶";
+    button.setAttribute("aria-label", playing ? "Pausar rádio" : "Reproduzir rádio");
+  });
+  statusNodes.forEach(node => {
+    node.textContent = playing ? "TRANSMITINDO AO VIVO" : "PRONTA PARA SINTONIZAR";
+  });
+}
+async function toggleRadio() {
+  if (!audio) return;
+  if (audio.paused) {
+    try { await audio.play(); }
+    catch (error) {
+      statusNodes.forEach(node => node.textContent = "FALHA NA CONEXÃO — TENTE NOVAMENTE");
+      console.error("Falha ao iniciar a transmissão:", error);
+    }
+  } else audio.pause();
+  paintPlayer();
+}
+if (audio) {
+  audio.volume = .8;
+  audio.addEventListener("play", paintPlayer);
+  audio.addEventListener("pause", paintPlayer);
+  audio.addEventListener("playing", paintPlayer);
+  audio.addEventListener("waiting", () => statusNodes.forEach(node => node.textContent = "CONECTANDO À TRANSMISSÃO…"));
+  audio.addEventListener("error", () => statusNodes.forEach(node => node.textContent = "TRANSMISSÃO INDISPONÍVEL"));
+}
+playButtons.forEach(button => button.addEventListener("click", toggleRadio));
+const volume = $("#persistentVolume");
+if (volume && audio) volume.addEventListener("input", event => { audio.volume = Number(event.target.value); });
 
 if (menuToggle && nav) {
   menuToggle.addEventListener("click", () => {
     const open = nav.classList.toggle("open");
     menuToggle.setAttribute("aria-expanded", String(open));
   });
-  nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+  nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
     nav.classList.remove("open");
     menuToggle.setAttribute("aria-expanded", "false");
   }));
 }
 
-if (audio) {
-  audio.volume = .8;
-  const volume = $("#volume");
-  if (volume) volume.addEventListener("input", e => {
-    audio.volume = Number(e.target.value);
-    const value = $("#volumeValue");
-    if (value) value.textContent = `${Math.round(audio.volume * 100)}%`;
-  });
-  const paint = () => {
-    if (!playButton) return;
-    playButton.textContent = audio.paused ? "▶" : "Ⅱ";
-    playButton.setAttribute("aria-label", audio.paused ? "Reproduzir rádio" : "Pausar rádio");
-    if (state) state.textContent = audio.paused ? "PRONTA PARA REPRODUZIR" : "TRANSMITINDO AO VIVO";
-  };
-  if (playButton) playButton.addEventListener("click", async () => {
-    if (audio.paused) {
-      try { await audio.play(); }
-      catch (error) {
-        if (state) state.textContent = "FALHA NA CONEXÃO — TENTE NOVAMENTE";
-        console.error("Falha ao iniciar a transmissão:", error);
-      }
-    } else audio.pause();
-    paint();
-  });
-  audio.addEventListener("play", paint);
-  audio.addEventListener("pause", paint);
-  audio.addEventListener("waiting", () => { if (state) state.textContent = "CONECTANDO À TRANSMISSÃO…"; });
-  audio.addEventListener("playing", paint);
-  audio.addEventListener("error", () => { if (state) state.textContent = "TRANSMISSÃO INDISPONÍVEL"; });
+function initializePageContent() {
+  const year = $("#year");
+  if (year) year.textContent = new Date().getFullYear();
+  const form = $("#requestForm");
+  if (form && !form.dataset.bound) {
+    form.dataset.bound = "true";
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const lines = ["Olá, Rádio Conexão FM! Quero participar da programação.", `Tipo: ${data.get("tipo")}`, `Nome: ${data.get("nome")}`, `Cidade/UF: ${data.get("cidade") || "Não informado"}`, `WhatsApp: ${data.get("telefone") || "Não informado"}`, `Mensagem: ${data.get("mensagem")}`];
+      window.open(`https://wa.me/5527996660570?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+    });
+  }
+  const share = $("#shareButton");
+  if (share && !share.dataset.bound) {
+    share.dataset.bound = "true";
+    share.addEventListener("click", async () => {
+      const shareData = { title: "Rádio Conexão FM", text: "A Rádio que Conecta Você! Ouça a Rádio Conexão FM.", url: window.location.origin + "/" };
+      if (navigator.share) { try { await navigator.share(shareData); } catch {} }
+      else { try { await navigator.clipboard.writeText(shareData.url); share.textContent = "LINK COPIADO ✓"; } catch { window.prompt("Copie o link da Rádio Conexão FM:", shareData.url); } }
+    });
+  }
 }
-
-const requestForm = $("#requestForm");
-if (requestForm) requestForm.addEventListener("submit", e => {
-  e.preventDefault();
-  const data = new FormData(e.currentTarget);
-  const lines = ["Olá, Rádio Conexão FM! Quero participar da programação.", `Tipo: ${data.get("tipo")}`, `Nome: ${data.get("nome")}`, `Cidade/UF: ${data.get("cidade") || "Não informado"}`, `WhatsApp: ${data.get("telefone") || "Não informado"}`, `Mensagem: ${data.get("mensagem")}`];
-  window.open(`https://wa.me/5527996660570?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+function updateNavigation(path) {
+  if (!nav) return;
+  nav.querySelectorAll("a").forEach(link => {
+    const active = new URL(link.href, location.href).pathname === path;
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  nav.classList.remove("open");
+  if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
+}
+async function navigate(url, addHistory = true) {
+  const target = new URL(url, location.href);
+  if (target.origin !== location.origin) { location.href = target.href; return; }
+  try {
+    const response = await fetch(target.href, { headers: { "X-Requested-With": "RadioConexaoSPA" } });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const documentText = await response.text();
+    const nextDoc = new DOMParser().parseFromString(documentText, "text/html");
+    const nextMain = $("main", nextDoc);
+    const currentMain = $("main");
+    if (!nextMain || !currentMain) throw new Error("Conteúdo principal não encontrado");
+    currentMain.replaceWith(nextMain);
+    document.title = nextDoc.title || document.title;
+    const nextDescription = $('meta[name="description"]', nextDoc);
+    const currentDescription = $('meta[name="description"]');
+    if (nextDescription && currentDescription) currentDescription.content = nextDescription.content;
+    if (addHistory) history.pushState({}, "", target.pathname + target.search + target.hash);
+    updateNavigation(target.pathname);
+    initializePageContent();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    paintPlayer();
+  } catch (error) {
+    console.error("Navegação interna não concluída:", error);
+    location.href = target.href;
+  }
+}
+document.addEventListener("click", event => {
+  const link = event.target.closest("a[href]");
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (link.target === "_blank" || link.hasAttribute("download")) return;
+  const url = new URL(link.href, location.href);
+  if (url.origin !== location.origin || url.pathname === location.pathname && url.hash) return;
+  if (!/\.html?$/.test(url.pathname) && url.pathname !== "/") return;
+  event.preventDefault();
+  navigate(url.href);
 });
-const year = $("#year");
-if (year) year.textContent = new Date().getFullYear();
-const shareButton = $("#shareButton");
-if (shareButton) shareButton.addEventListener("click", async () => {
-  const shareData = { title: "Rádio Conexão FM", text: "A Rádio que Conecta Você! Ouça a Rádio Conexão FM.", url: window.location.origin + "/" };
-  if (navigator.share) { try { await navigator.share(shareData); } catch {} }
-  else { try { await navigator.clipboard.writeText(shareData.url); shareButton.textContent = "LINK COPIADO ✓"; } catch { window.prompt("Copie o link da Rádio Conexão FM:", shareData.url); } }
-});
+window.addEventListener("popstate", () => navigate(location.href, false));
+initializePageContent();
+paintPlayer();
