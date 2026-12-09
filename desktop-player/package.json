@@ -1,0 +1,30 @@
+{
+  "name": "radio-conexao-fm-player",
+  "version": "1.0.0",
+  "description": "Player desktop oficial da Rádio Conexão FM",
+  "main": "main.cjs",
+  "author": "WOG COMPUTER",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "br.com.conexaofm.player",
+    "productName": "Rádio Conexão FM",
+    "directories": { "output": "dist" },
+    "files": ["main.cjs"],
+    "win": { "target": ["nsis"] },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Rádio Conexão FM"
+    }
+  }
+}
