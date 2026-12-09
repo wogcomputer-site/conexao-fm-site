@@ -4,6 +4,7 @@ const playButton = $("#playButton");
 const state = $("#playerState");
 const menuToggle = $("#menuToggle");
 const nav = $("#mainNav");
+
 if (menuToggle && nav) {
   menuToggle.addEventListener("click", () => {
     const open = nav.classList.toggle("open");
@@ -14,6 +15,7 @@ if (menuToggle && nav) {
     menuToggle.setAttribute("aria-expanded", "false");
   }));
 }
+
 if (audio) {
   audio.volume = .8;
   const volume = $("#volume");
@@ -22,15 +24,29 @@ if (audio) {
     const value = $("#volumeValue");
     if (value) value.textContent = `${Math.round(audio.volume * 100)}%`;
   });
+  const paint = () => {
+    if (!playButton) return;
+    playButton.textContent = audio.paused ? "▶" : "Ⅱ";
+    playButton.setAttribute("aria-label", audio.paused ? "Reproduzir rádio" : "Pausar rádio");
+    if (state) state.textContent = audio.paused ? "PRONTA PARA REPRODUZIR" : "TRANSMITINDO AO VIVO";
+  };
   if (playButton) playButton.addEventListener("click", async () => {
-    if (!audio.src) return;
     if (audio.paused) {
-      try { await audio.play(); playButton.textContent = "Ⅱ"; if (state) state.textContent = "REPRODUZINDO"; }
-      catch { if (state) state.textContent = "NÃO FOI POSSÍVEL REPRODUZIR"; }
-    } else { audio.pause(); playButton.textContent = "▶"; if (state) state.textContent = "PAUSADO"; }
+      try { await audio.play(); }
+      catch (error) {
+        if (state) state.textContent = "FALHA NA CONEXÃO — TENTE NOVAMENTE";
+        console.error("Falha ao iniciar a transmissão:", error);
+      }
+    } else audio.pause();
+    paint();
   });
-  audio.addEventListener("ended", () => { if (playButton) playButton.textContent = "▶"; if (state) state.textContent = "FAIXA FINALIZADA"; });
+  audio.addEventListener("play", paint);
+  audio.addEventListener("pause", paint);
+  audio.addEventListener("waiting", () => { if (state) state.textContent = "CONECTANDO À TRANSMISSÃO…"; });
+  audio.addEventListener("playing", paint);
+  audio.addEventListener("error", () => { if (state) state.textContent = "TRANSMISSÃO INDISPONÍVEL"; });
 }
+
 const requestForm = $("#requestForm");
 if (requestForm) requestForm.addEventListener("submit", e => {
   e.preventDefault();
