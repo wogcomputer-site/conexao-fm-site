@@ -1,0 +1,31 @@
+name: Build Rádio Conexão FM Desktop
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "desktop-player/**"
+      - "player.html"
+      - "assets/radio-logo.webp"
+      - ".github/workflows/build-desktop-player.yml"
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop-player/package.json
+      - name: Install dependencies
+        working-directory: desktop-player
+        run: npm install
+      - name: Build installer
+        working-directory: desktop-player
+        run: npm run dist
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Radio-Conexao-FM-Windows
+          path: desktop-player/dist/*.exe
+          if-no-files-found: error
