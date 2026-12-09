@@ -1,6 +1,5 @@
 const { app, BrowserWindow, Tray, Menu, nativeImage } = require("electron");
-const path = require("node:path");
-const SITE_PLAYER = "https://conexaofm.online/player.html";
+const SITE_PLAYER = "https://conexao-fm-site.pages.dev/player.html";
 let win;
 let tray;
 let quitting = false;
@@ -19,9 +18,9 @@ function createWindow() {
   });
 }
 function createTray() {
-  const iconPath = path.join(__dirname, "..", "assets", "radio-logo.webp");
-  const icon = nativeImage.createFromPath(iconPath);
-  tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon);
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#06132f" stroke="#ffc400" stroke-width="3"/><path d="M14 27a18 18 0 0 1 36 0M20 27a12 12 0 0 1 24 0" fill="none" stroke="#00c9ff" stroke-width="3" stroke-linecap="round"/><text x="32" y="44" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold" fill="#fff">FM</text></svg>';
+  const icon = nativeImage.createFromDataURL("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
+  tray = new Tray(icon);
   tray.setToolTip("Rádio Conexão FM");
   const menu = Menu.buildFromTemplate([
     { label: "Abrir Rádio Conexão FM", click: () => { win.show(); win.focus(); } },
