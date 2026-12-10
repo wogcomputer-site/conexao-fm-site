@@ -309,7 +309,7 @@ $("#productForm input[name='gallery_files']").addEventListener("change", () => {
   const input=$("#productForm input[name='gallery_files']");
   const files=[...(input.files||[])], status=$("#productUploadStatus");
   if(!files.length) return;
-  if(files.length>5){status.textContent="Selecione no máximo cinco imagens.";status.className="upload-status error";return;}
+  if(files.length<3||files.length>5){status.textContent="Selecione de três a cinco imagens.";status.className="upload-status error";return;}
   status.textContent="Enviando "+files.length+" imagem(ns) ao R2…";status.className="upload-status";
   const task=(async()=>{
     const uploaded=[];
