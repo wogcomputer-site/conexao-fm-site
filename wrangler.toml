@@ -8,4 +8,4 @@ pages_build_output_dir = "."
 [[env.preview.d1_databases]]
 binding = "DB"
 database_name = "conexao-fm-db"
-database_id = "a7d6a944-ac80-4412-9b7b-a5a326eb7ea2"
+database_id = "a7d6a944-ac80-4412-9b7a-a5c326eb7ea2"
