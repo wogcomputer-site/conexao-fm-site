@@ -29,7 +29,7 @@
         <h2>Entrar no painel</h2><p>Use suas credenciais administrativas para continuar.</p>
         <label>E-mail<input name="email" type="email" autocomplete="username" required maxlength="254"></label>
         <label>Senha<input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
-        <button class="btn btn-primary" type="submit">ENTRAR NO PAINEL</button><p id="loginMessage" class="message" role="status"></p>
+        <button class="btn btn-primary" type="submit">ENTRAR NO PAINEL</button><p id="loginMessage" class="message" role="status"></p><button id="showBootstrapButton" class="text-button" type="button">Configurar primeiro acesso</button>
       </form>
       <form id="bootstrapForm" class="auth-card" hidden>
         <img src="../assets/radio-logo.webp" alt="Rádio Conexão FM"><span class="eyebrow">PRIMEIRO ACESSO</span>
@@ -38,7 +38,7 @@
         <label>Nome completo<input name="name" required maxlength="100"></label>
         <label>E-mail<input name="email" type="email" required maxlength="254"></label>
         <label>Senha forte<input name="password" type="password" minlength="14" autocomplete="new-password" required><small>Mínimo de 14 caracteres.</small></label>
-        <button class="btn btn-primary" type="submit">CRIAR SUPERADMINISTRADOR</button><p id="bootstrapMessage" class="message" role="status"></p>
+        <button class="btn btn-primary" type="submit">CRIAR SUPERADMINISTRADOR</button><p id="bootstrapMessage" class="message" role="status"></p><button id="backToLoginButton" class="text-button" type="button">Voltar ao login</button>
       </form>
     </section>
     <section id="appView" hidden>
