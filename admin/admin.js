@@ -178,7 +178,7 @@ function resetProductForm() {
 }
 function fillProductForm(product) {
   const form=$("#productForm"); form.elements.id.value=product.id;
-  ["name","slug","category","description","image_url"].forEach(key=>form.elements[key].value=product[key]||"");
+  ["name","slug","category","description","image_url","payment_url"].forEach(key=>form.elements[key].value=product[key]||"");
   form.elements.price.value=(Number(product.price_cents||0)/100).toFixed(2);
   form.elements.stock.value=String(product.stock??0);
   form.elements.active.checked=product.active===1 && Number(product.stock)>0;
@@ -305,7 +305,7 @@ $("#productsTableBody").addEventListener("click",event=>{const button=event.targ
 $("#productForm").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');button.disabled=true;
   const data=new FormData(form),id=String(data.get("id")||"");
-  const payload={name:data.get("name"),slug:data.get("slug"),category:data.get("category"),description:data.get("description"),price_cents:Math.round(Number(data.get("price")||0)*100),stock:Number(data.get("stock")||0),image_url:data.get("image_url"),active:form.elements.active.checked};
+  const payload={name:data.get("name"),slug:data.get("slug"),category:data.get("category"),description:data.get("description"),price_cents:Math.round(Number(data.get("price")||0)*100),stock:Number(data.get("stock")||0),image_url:data.get("image_url"),payment_url:data.get("payment_url"),active:form.elements.active.checked};
   if(!payload.slug)delete payload.slug;
   try{
     await waitForUploads(["product-image"]);payload.image_url=form.elements.image_url.value;
