@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06132f"><meta name="robots" content="noindex,nofollow">
+<title>Painel Administrativo | Rádio Conexão FM</title>
+<link rel="icon" href="../assets/radio-logo.webp" type="image/webp">
+<link rel="stylesheet" href="admin.css?v=1.1.1">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="../index.html"><img src="../assets/radio-logo.webp" alt=""><span><b>CONEXÃO <em>FM</em></b><small>PAINEL ADMINISTRATIVO</small></span></a>
+    <nav id="sideNav" hidden>
+      <button class="nav-item active" data-view="overview">▦ <span>Visão geral</span></button>
+      <button class="nav-item" data-view="requests">♡ <span>Participações</span></button>
+      <button class="nav-item" data-view="content">▤ <span>Conteúdo editorial</span></button>
+      <button class="nav-item" data-view="products">▣ <span>Produtos</span></button>
+      <button class="nav-item" data-view="sponsors">✦ <span>Patrocinadores</span></button>
+      <a class="nav-item" href="../index.html">↗ <span>Ver site público</span></a>
+    </nav>
+    <div class="sidebar-foot">WOG COMPUTER · Tecnologia e gestão</div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="eyebrow">RÁDIO CONEXÃO FM</span><h1 id="pageTitle">Central de Operações</h1></div><div id="userArea" hidden><span id="userName"></span><button id="logoutButton" class="btn btn-ghost">Sair</button></div></header>
+    <section id="loginView" class="auth-wrap">
+      <form id="loginForm" class="auth-card">
+        <img src="../assets/radio-logo.webp" alt="Rádio Conexão FM"><span class="eyebrow">ACESSO RESTRITO</span>
+        <h2>Entrar no painel</h2><p>Use suas credenciais administrativas para continuar.</p>
+        <label>E-mail<input name="email" type="email" autocomplete="username" required maxlength="254"></label>
+        <label>Senha<input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+        <button class="btn btn-primary" type="submit">ENTRAR NO PAINEL</button><p id="loginMessage" class="message" role="status"></p>
+      </form>
+      <form id="bootstrapForm" class="auth-card" hidden>
+        <img src="../assets/radio-logo.webp" alt="Rádio Conexão FM"><span class="eyebrow">PRIMEIRO ACESSO</span>
+        <h2>Criar superadministrador</h2><p>Este cadastro só funciona enquanto não existir um superadministrador e exige a chave temporária configurada no Cloudflare.</p>
+        <label>Chave de configuração<input name="secret" type="password" autocomplete="off" required></label>
+        <label>Nome completo<input name="name" required maxlength="100"></label>
+        <label>E-mail<input name="email" type="email" required maxlength="254"></label>
+        <label>Senha forte<input name="password" type="password" minlength="14" autocomplete="new-password" required><small>Mínimo de 14 caracteres.</small></label>
+        <button class="btn btn-primary" type="submit">CRIAR SUPERADMINISTRADOR</button><p id="bootstrapMessage" class="message" role="status"></p>
+      </form>
+    </section>
+    <section id="appView" hidden>
+      <div id="overviewView" class="view">
+        <div class="welcome"><div><span class="eyebrow">AMBIENTE ADMINISTRATIVO</span><h2>Bem-vindo à Central de Operações</h2><p>Gerencie os recursos da Rádio Conexão FM em um único lugar.</p></div><span class="environment">HOMOLOGAÇÃO · PREVIEW</span></div>
+        <div class="stats"><article><span>Participações pendentes</span><strong id="pendingCount">—</strong><small>Pedidos aguardando análise</small></article><article><span>Conteúdos publicados</span><strong id="publishedCount">—</strong><small>Notícias, vídeos e podcasts</small></article><article><span>Produtos ativos</span><strong id="productsCount">—</strong><small>Catálogo da Rádio</small></article><article><span>Patrocinadores ativos</span><strong id="sponsorsCount">—</strong><small>Parceiros em exibição</small></article></div>
+        <div class="panel"><h3>Próximos módulos</h3><p>Usuários e permissões · Grade de programação · Integração AzuraCast · Loja e pedidos · Relatórios e auditoria.</p></div>
+      </div>
+      <div id="moduleView" class="view" hidden><div class="panel"><h2 id="moduleTitle"></h2><p id="moduleMessage">Este módulo será habilitado na próxima etapa de implantação.</p></div></div>
+    </section>
+    <div id="globalMessage" class="global-message" role="status"></div>
+  </main>
+</div>
+<script src="admin.js?v=1.1.1"></script>
+</body></html>
