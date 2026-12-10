@@ -117,8 +117,22 @@ async function loadPublicContent() {
     }catch(error){sponsorTargets.forEach(el=>el.textContent="Conheça nossos parceiros em breve.");console.warn(error);}
   }
 }
+let storeModuleLoading=false;
+function initializeStoreModule() {
+  if (!$("#storeProducts")) return;
+  if (typeof window.initStorePage === "function") { window.initStorePage(); return; }
+  if (storeModuleLoading) return;
+  storeModuleLoading=true;
+  const script=document.createElement("script");
+  script.src="/loja.js?v=1.1.1-spa-fix-1";
+  script.async=true;
+  script.onload=()=>{storeModuleLoading=false;if(typeof window.initStorePage==="function")window.initStorePage();};
+  script.onerror=()=>{storeModuleLoading=false;const notice=$("#storeNotice");if(notice){notice.hidden=false;notice.querySelector("strong").textContent="Falha ao iniciar a loja";notice.querySelector("span").textContent="Não foi possível carregar o módulo da loja. Tente novamente."; }};
+  document.head.append(script);
+}
 function initializePageContent() {
   loadPublicContent();
+  initializeStoreModule();
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
   const form = $("#requestForm");
