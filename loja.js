@@ -1,13 +1,87 @@
 const money = cents => (Number(cents || 0) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+function productImages(product) {
+  let images=[];
+  try { images=JSON.parse(product.images_json || "[]"); } catch {}
+  if(!Array.isArray(images)) images=[];
+  const all=[...images,product.image_url].filter(value=>typeof value==="string" && value.trim());
+  return [...new Set(all)].slice(0,5);
+}
+
+function buyProduct(product) {
+  if (Number(product.stock || 0) <= 0) {
+    window.alert("Produto indisponível no momento. O estoque está zerado.");
+    return;
+  }
+  const paymentUrl = String(product.payment_url || "").trim();
+  if (!/^https:\/\//i.test(paymentUrl)) {
+    window.alert("O pagamento deste produto ainda não está configurado. Entre em contato com a Rádio Conexão FM.");
+    return;
+  }
+  window.open(paymentUrl, "_blank", "noopener,noreferrer");
+}
+
+function ensureProductModal() {
+  let modal=document.querySelector("#productDetailModal");
+  if(modal) return modal;
+  modal=document.createElement("section");
+  modal.id="productDetailModal";
+  modal.className="product-detail-modal";
+  modal.hidden=true;
+  modal.setAttribute("role","dialog");
+  modal.setAttribute("aria-modal","true");
+  modal.setAttribute("aria-labelledby","productDetailName");
+  modal.innerHTML='<div class="product-detail-backdrop" data-close></div><div class="product-detail-panel"><button type="button" class="product-detail-close" aria-label="Fechar" data-close>×</button><div class="product-detail-gallery"><img class="product-detail-main-image" alt=""><div class="product-detail-thumbnails"></div></div><div class="product-detail-info"><small class="product-detail-category"></small><h2 id="productDetailName"></h2><p class="product-detail-description"></p><strong class="product-detail-price"></strong><span class="product-detail-stock"></span><button type="button" class="store-buy-button product-detail-buy">COMPRAR</button></div></div>';
+  document.body.append(modal);
+  modal.addEventListener("click",event=>{if(event.target.closest("[data-close]")) modal.hidden=true;});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape" && !modal.hidden) modal.hidden=true;});
+  return modal;
+}
+
+function showProductDetails(product) {
+  const modal=ensureProductModal();
+  const images=productImages(product);
+  const main=modal.querySelector(".product-detail-main-image");
+  const thumbs=modal.querySelector(".product-detail-thumbnails");
+  const setImage=src=>{main.src=src;main.alt=product.name;};
+  thumbs.replaceChildren();
+  if(images.length){
+    setImage(images[0]);
+    images.forEach((src,index)=>{
+      const button=document.createElement("button");
+      button.type="button";button.className="product-detail-thumb"+(index===0?" active":"");
+      const img=document.createElement("img");img.src=src;img.alt=product.name+" — imagem "+(index+1);img.loading="lazy";
+      button.append(img);button.addEventListener("click",()=>{setImage(src);thumbs.querySelectorAll("button").forEach(item=>item.classList.toggle("active",item===button));});
+      thumbs.append(button);
+    });
+  }else{
+    main.removeAttribute("src");main.alt="Imagem não cadastrada";
+  }
+  modal.querySelector(".product-detail-category").textContent=product.category||"Produto oficial";
+  modal.querySelector("#productDetailName").textContent=product.name;
+  modal.querySelector(".product-detail-description").textContent=product.description||"Consulte a Rádio Conexão FM para mais informações.";
+  modal.querySelector(".product-detail-price").textContent=money(product.price_cents);
+  const stock=Number(product.stock||0),stockLabel=modal.querySelector(".product-detail-stock");
+  stockLabel.textContent=stock>0?(stock===1?"Última unidade disponível":"Disponível — "+stock+" unidades"):"Indisponível no momento";
+  stockLabel.className="product-detail-stock "+(stock>0?"available":"unavailable");
+  const buy=modal.querySelector(".product-detail-buy");
+  buy.classList.toggle("unavailable",stock<=0);
+  buy.onclick=()=>buyProduct(product);
+  modal.hidden=false;
+  modal.querySelector(".product-detail-close").focus();
+}
+
 function productCard(product) {
   const card = document.createElement("article");
   card.className = "product-card store-product-card";
-
-  if (product.image_url) {
+  card.tabIndex=0;
+  card.setAttribute("role","button");
+  card.setAttribute("aria-label","Ver detalhes de "+product.name);
+  const images=productImages(product);
+  if (images.length) {
     const image = document.createElement("img");
     image.className = "store-product-image";
-    image.src = product.image_url;
+    image.src = images[0];
     image.alt = product.name;
     image.loading = "lazy";
     card.append(image);
@@ -17,7 +91,6 @@ function productCard(product) {
     placeholder.textContent = "✦";
     card.append(placeholder);
   }
-
   const category = document.createElement("small");
   category.className = "store-product-category";
   category.textContent = product.category || "Produto oficial";
@@ -34,27 +107,14 @@ function productCard(product) {
   const status = document.createElement("span");
   status.className = stock >= 1 ? "store-stock available" : "store-stock unavailable";
   status.textContent = stock >= 1 ? (stock === 1 ? "Última unidade" : "Disponível") : "Indisponível";
-
-  const buy = document.createElement("button");
-  buy.type = "button";
-  buy.className = stock >= 1 ? "store-buy-button" : "store-buy-button unavailable";
-  buy.textContent = "COMPRAR";
-  buy.addEventListener("click", () => {
-    if (Number(product.stock || 0) <= 0) {
-      window.alert("Produto indisponível no momento. O estoque está zerado.");
-      return;
-    }
-    const paymentUrl = String(product.payment_url || "").trim();
-    if (!/^https:\/\//i.test(paymentUrl)) {
-      window.alert("O pagamento deste produto ainda não está configurado. Entre em contato com a Rádio Conexão FM.");
-      return;
-    }
-    window.open(paymentUrl, "_blank", "noopener,noreferrer");
-  });
-
-  card.append(category, name);
-  if (description.textContent) card.append(description);
-  card.append(price, status, buy);
+  const details=document.createElement("span");
+  details.className="store-product-details-link";
+  details.textContent="VER DETALHES E FOTOS";
+  card.append(category,name);
+  if(description.textContent) card.append(description);
+  card.append(price,status,details);
+  card.addEventListener("click",()=>showProductDetails(product));
+  card.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();showProductDetails(product);}});
   return card;
 }
 
