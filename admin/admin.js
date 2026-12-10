@@ -1,4 +1,4 @@
-const $ = (s, root = document) => root.querySelector(s);
+const $ = (selector, root = document) => root.querySelector(selector);
 const loginView = $("#loginView"), appView = $("#appView"), bootstrapForm = $("#bootstrapForm");
 const loginForm = $("#loginForm"), loginMessage = $("#loginMessage");
 const sideNav = $("#sideNav"), userArea = $("#userArea");
@@ -6,32 +6,55 @@ const bootstrapButton = $("#showBootstrapButton");
 let currentUser = null;
 let cachedUsers = [];
 
-function message(target, text, kind = "") { target.textContent = text; target.className = "message " + kind; }
+function message(target, text, kind = "") {
+  target.textContent = text;
+  target.className = "message " + kind;
+}
 async function api(path, options = {}) {
-  const response = await fetch(path, { credentials: "same-origin", cache: "no-store", ...options, headers: { ...(options.body ? { "content-type": "application/json" } : {}), ...(options.headers || {}) } });
+  const response = await fetch(path, {
+    credentials: "same-origin",
+    cache: "no-store",
+    ...options,
+    headers: {
+      ...(options.body ? { "content-type": "application/json" } : {}),
+      ...(options.headers || {})
+    }
+  });
   let data = {};
   try { data = await response.json(); } catch {}
   if (!response.ok) throw new Error(data.error || `Falha na solicitação (${response.status}).`);
   return data;
 }
 function showLogin() {
-  loginView.hidden = false; appView.hidden = true; sideNav.hidden = true; userArea.hidden = true;
-  loginForm.hidden = false; bootstrapForm.hidden = true;
+  currentUser = null;
+  loginView.hidden = false;
+  appView.hidden = true;
+  sideNav.hidden = true;
+  userArea.hidden = true;
+  loginForm.hidden = false;
+  bootstrapForm.hidden = true;
   refreshBootstrapStatus();
 }
 function showApp(user) {
   currentUser = user;
-  loginView.hidden = true; appView.hidden = false; sideNav.hidden = false; userArea.hidden = false;
+  loginView.hidden = true;
+  appView.hidden = false;
+  sideNav.hidden = false;
+  userArea.hidden = false;
   $("#userName").textContent = user.name + " · " + user.role;
   sideNav.querySelectorAll("[data-view]").forEach(item => {
     const view = item.dataset.view;
-    const allowed = user.role === "superadmin" || (Array.isArray(user.permissions) && user.permissions.includes(view));
+    const allowed = user.role === "superadmin" || (view !== "users" && Array.isArray(user.permissions) && user.permissions.includes(view));
     item.hidden = !allowed;
   });
   const canSeeDashboard = user.role === "superadmin" || (Array.isArray(user.permissions) && user.permissions.includes("dashboard"));
   $("#overviewView").hidden = !canSeeDashboard;
-  if (canSeeDashboard) loadOverview();
-  else {
+  $("#moduleView").hidden = true;
+  $("#usersView").hidden = true;
+  if (canSeeDashboard) {
+    sideNav.querySelector('[data-view="overview"]')?.classList.add("active");
+    loadOverview();
+  } else {
     const firstAllowed = sideNav.querySelector("[data-view]:not([hidden])");
     if (firstAllowed) firstAllowed.click();
   }
@@ -39,17 +62,17 @@ function showApp(user) {
 async function refreshBootstrapStatus() {
   try {
     const status = await api("/api/auth/bootstrap");
-    bootstrapButton.hidden = !status.can_setup;
+    bootstrapButton.hidden = !status.can_setup && status.reason !== "secret_missing";
     if (status.reason === "secret_missing") {
       bootstrapButton.hidden = false;
       bootstrapButton.disabled = true;
-      bootstrapButton.title = "Configure BOOTSTRAP_SECRET no ambiente Preview do Cloudflare.";
-      message(loginMessage, "Primeiro acesso pendente: falta configurar BOOTSTRAP_SECRET no Cloudflare Preview.", "error");
+      bootstrapButton.title = "BOOTSTRAP_SECRET não está configurada no Preview.";
+      message(loginMessage, "Primeiro acesso protegido: a chave temporária não está configurada.", "error");
     } else {
       bootstrapButton.disabled = false;
       bootstrapButton.title = "";
       if (status.reason === "already_configured") {
-        message(loginMessage, "O primeiro acesso já foi concluído. Entre com o e-mail e a senha cadastrados.", "");
+        message(loginMessage, "O primeiro acesso já foi concluído. Entre com suas credenciais.", "");
       }
     }
   } catch (error) {
@@ -64,33 +87,18 @@ async function loadOverview() {
     $("#publishedCount").textContent = data.counts.published_posts;
     $("#productsCount").textContent = data.counts.active_products;
     $("#sponsorsCount").textContent = data.counts.active_sponsors;
-  } catch (error) { $("#globalMessage").textContent = error.message; }
+  } catch (error) {
+    $("#globalMessage").textContent = error.message;
+  }
 }
 async function checkSession() {
-  try { const data = await api("/api/auth/me"); showApp(data.user); }
-  catch { showLogin(); }
+  try {
+    const data = await api("/api/auth/me");
+    showApp(data.user);
+  } catch {
+    showLogin();
+  }
 }
-loginForm.addEventListener("submit", async event => {
-  event.preventDefault(); const button = loginForm.querySelector("button"); button.disabled = true;
-  message(loginMessage, "Validando acesso…");
-  try {
-    const data = Object.fromEntries(new FormData(loginForm));
-    data.email = String(data.email || "").trim().toLowerCase();
-    const result = await api("/api/auth/login", { method: "POST", body: JSON.stringify(data) });
-    message(loginMessage, "Acesso autorizado.", "success"); loginForm.reset(); showApp(result.user);
-  } catch (error) { message(loginMessage, error.message, "error"); }
-  finally { button.disabled = false; }
-});
-bootstrapForm.addEventListener("submit", async event => {
-  event.preventDefault(); const button = bootstrapForm.querySelector('button[type="submit"]'); button.disabled = true;
-  message($("#bootstrapMessage"), "Criando superadministrador…");
-  try {
-    const data = Object.fromEntries(new FormData(bootstrapForm));
-    const secret = data.secret; delete data.secret;
-    data.name = String(data.name || "").trim();
-    data.email = String(data.email || "").trim().toLowerCase();
-    const result = await api("/api/auth/bootstrap", { method: "POST", headers: { "X-Bootstrap-Secret": secret }, body: JSON.stringify(data) });
-    message($("#bootstrapMessage"), result.message, "success"); bootstrapForm.reset(); await 
 async function loadUsers() {
   const body = $("#usersTableBody");
   body.textContent = "";
@@ -98,36 +106,135 @@ async function loadUsers() {
     const data = await api("/api/admin/users");
     cachedUsers = data.users || [];
     if (!cachedUsers.length) {
-      const row = document.createElement("tr"), cell = document.createElement("td");
-      cell.colSpan = 5; cell.textContent = "Nenhum usuário administrativo cadastrado.";
-      row.append(cell); body.append(row); return;
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 5;
+      cell.textContent = "Nenhum usuário administrativo cadastrado.";
+      row.append(cell);
+      body.append(row);
+      return;
     }
     cachedUsers.forEach(user => {
       const row = document.createElement("tr");
-      [user.name, user.email, ({superadmin:"Superadministrador",admin:"Administrador",editor:"Editor",moderator:"Moderador"})[user.role] || user.role, user.active ? "Ativo" : "Inativo"].forEach(value => {
-        const cell = document.createElement("td"); cell.textContent = value; row.append(cell);
+      const values = [
+        user.name,
+        user.email,
+        ({ admin: "Administrador", editor: "Editor", moderator: "Moderador" })[user.role] || user.role,
+        user.active ? "Ativo" : "Inativo"
+      ];
+      values.forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell);
       });
       const actionCell = document.createElement("td");
-      if (user.role !== "superadmin") {
-        const edit = document.createElement("button"); edit.type = "button"; edit.className = "btn btn-ghost user-edit";
-        edit.dataset.id = user.id; edit.textContent = "EDITAR"; actionCell.append(edit);
-      } else {
-        actionCell.textContent = "Conta protegida";
-      }
-      row.append(actionCell); body.append(row);
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "btn btn-ghost user-edit";
+      edit.dataset.id = user.id;
+      edit.textContent = "EDITAR";
+      actionCell.append(edit);
+      row.append(actionCell);
+      body.append(row);
     });
   } catch (error) {
-    const row = document.createElement("tr"), cell = document.createElement("td");
-    cell.colSpan = 5; cell.textContent = error.message; row.append(cell); body.append(row);
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    cell.textContent = error.message;
+    row.append(cell);
+    body.append(row);
   }
 }
 function resetUserForm() {
-  $("#userForm").reset();
-  $("#userForm").elements.id.value = "";
+  const form = $("#userForm");
+  form.reset();
+  form.elements.id.value = "";
   $("#userFormWrap").hidden = true;
-  $("#userForm").elements.active.checked = true;
-  $("#userForm").elements.password.required = false;
+  form.elements.active.checked = true;
+  form.elements.password.required = false;
 }
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = loginForm.querySelector("button");
+  button.disabled = true;
+  message(loginMessage, "Validando acesso…");
+  try {
+    const data = Object.fromEntries(new FormData(loginForm));
+    data.email = String(data.email || "").trim().toLowerCase();
+    await api("/api/auth/login", { method: "POST", body: JSON.stringify(data) });
+    loginForm.reset();
+    await checkSession();
+  } catch (error) {
+    message(loginMessage, error.message, "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+bootstrapForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = bootstrapForm.querySelector('button[type="submit"]');
+  button.disabled = true;
+  message($("#bootstrapMessage"), "Criando superadministrador…");
+  try {
+    const data = Object.fromEntries(new FormData(bootstrapForm));
+    const secret = data.secret;
+    delete data.secret;
+    data.name = String(data.name || "").trim();
+    data.email = String(data.email || "").trim().toLowerCase();
+    const result = await api("/api/auth/bootstrap", {
+      method: "POST",
+      headers: { "X-Bootstrap-Secret": secret },
+      body: JSON.stringify(data)
+    });
+    message($("#bootstrapMessage"), result.message, "success");
+    bootstrapForm.reset();
+    await checkSession();
+  } catch (error) {
+    message($("#bootstrapMessage"), error.message, "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+$("#showBootstrapButton").addEventListener("click", () => {
+  loginForm.hidden = true;
+  bootstrapForm.hidden = false;
+});
+$("#backToLoginButton").addEventListener("click", () => {
+  bootstrapForm.hidden = true;
+  loginForm.hidden = false;
+  refreshBootstrapStatus();
+});
+$("#logoutButton").addEventListener("click", async () => {
+  try {
+    await api("/api/auth/logout", { method: "POST" });
+  } finally {
+    showLogin();
+  }
+});
+sideNav.addEventListener("click", event => {
+  const button = event.target.closest("[data-view]");
+  if (!button || button.hidden) return;
+  sideNav.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item === button));
+  const view = button.dataset.view;
+  $("#usersView").hidden = view !== "users";
+  $("#overviewView").hidden = view !== "overview";
+  $("#moduleView").hidden = view === "overview" || view === "users";
+  if (view === "users") {
+    $("#pageTitle").textContent = "Usuários e permissões";
+    loadUsers();
+    return;
+  }
+  const names = {
+    requests: "Participações",
+    content: "Conteúdo editorial",
+    products: "Produtos",
+    sponsors: "Patrocinadores"
+  };
+  $("#pageTitle").textContent = names[view] || "Central de Operações";
+  $("#moduleTitle").textContent = names[view] || "";
+  $("#moduleMessage").textContent = "O módulo será habilitado após a conclusão e validação dos endpoints correspondentes. Nenhum dado demonstrativo é exibido.";
+});
 $("#newUserButton").addEventListener("click", () => {
   resetUserForm();
   $("#userForm").elements.password.required = true;
@@ -171,42 +278,22 @@ $("#userForm").addEventListener("submit", async event => {
   };
   if (!id && payload.password.length < 14) {
     message($("#usersMessage"), "A senha inicial deve ter pelo menos 14 caracteres.", "error");
-    button.disabled = false; return;
+    button.disabled = false;
+    return;
   }
   if (id && !payload.password) delete payload.password;
   try {
-    const result = await api(id ? "/api/admin/users/" + encodeURIComponent(id) : "/api/admin/users", {
+    await api(id ? "/api/admin/users/" + encodeURIComponent(id) : "/api/admin/users", {
       method: id ? "PATCH" : "POST",
       body: JSON.stringify(payload)
     });
-    message($("#usersMessage"), id ? "Usuário atualizado. As sessões anteriores foram invalidadas quando necessário." : "Usuário cadastrado. Ele deverá alterar a senha no primeiro acesso.", "success");
+    message($("#usersMessage"), id ? "Usuário atualizado. Sessões anteriores foram invalidadas quando necessário." : "Usuário cadastrado. Ele deverá alterar a senha no primeiro acesso.", "success");
     resetUserForm();
     await loadUsers();
   } catch (error) {
     message($("#usersMessage"), error.message, "error");
-  } finally { button.disabled = false; }
-});
-
-checkSession();
-  } catch (error) { message($("#bootstrapMessage"), error.message, "error"); }
-  finally { button.disabled = false; }
-});
-$("#showBootstrapButton").addEventListener("click", () => { loginForm.hidden = true; bootstrapForm.hidden = false; });
-$("#backToLoginButton").addEventListener("click", () => { bootstrapForm.hidden = true; loginForm.hidden = false; refreshBootstrapStatus(); });
-$("#logoutButton").addEventListener("click", async () => {
-  try { await api("/api/auth/logout", { method: "POST" }); } finally { showLogin(); }
-});
-sideNav.addEventListener("click", event => {
-  const button = event.target.closest("[data-view]"); if (!button || button.hidden) return;
-  sideNav.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item === button));
-  const view = button.dataset.view;
-  $("#usersView").hidden = view !== "users";
-  $("#overviewView").hidden = view !== "overview";
-  $("#moduleView").hidden = view === "overview" || view === "users";
-  if (view === "users") { $("#pageTitle").textContent = "Usuários e permissões"; loadUsers(); return; }
-  const names = { requests: "Participações", content: "Conteúdo editorial", products: "Produtos", sponsors: "Patrocinadores" };
-  $("#pageTitle").textContent = names[view] || "Central de Operações";
-  $("#moduleTitle").textContent = names[view] || "";
-  $("#moduleMessage").textContent = "O módulo será habilitado após a conclusão e validação dos endpoints correspondentes. Nenhum dado demonstrativo é exibido.";
+  } finally {
+    button.disabled = false;
+  }
 });
 checkSession();
