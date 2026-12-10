@@ -1,0 +1,6 @@
+name = "conexao-fm-site"
+compatibility_date = "2026-12-10"
+pages_build_output_dir = "."
+
+# O binding D1 é configurado no Cloudflare Pages por ambiente.
+# Preview: DB -> conexao-fm-db. Não vincular este banco à Produção.
