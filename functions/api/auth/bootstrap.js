@@ -39,21 +39,27 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: "Informe nome, e-mail válido e senha com pelo menos 14 caracteres." }, 400);
   }
 
+  let stage = "check_existing_superadmin";
   try {
     const existing = await env.DB.prepare("SELECT id FROM admin_users WHERE role='superadmin' LIMIT 1").first();
     if (existing) return json({ ok: false, error: "O primeiro acesso já foi concluído. Entre com a conta superadministradora existente." }, 409);
 
     // Prepara os dados fora da transação; as três gravações abaixo serão atômicas.
     const id = crypto.randomUUID();
+    stage = "hash_password_pbkdf2";
     const passwordHash = await hashPassword(password);
+    stage = "generate_session_token";
     const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
     const token = [...tokenBytes].map(value => value.toString(16).padStart(2, "0")).join("");
+    stage = "hash_session_token";
     const tokenHash = await sha256(token);
     const sessionId = crypto.randomUUID();
     const expiresAt = new Date(Date.now() + SESSION_SECONDS * 1000).toISOString().replace("T", " ").slice(0, 19);
+    stage = "hash_client_ip";
     const ipHash = await sha256(request.headers.get("CF-Connecting-IP") || "unknown");
     const userAgent = (request.headers.get("User-Agent") || "").slice(0, 300);
 
+    stage = "d1_batch_create_user_session_audit";
     const results = await env.DB.batch([
       env.DB.prepare(
         "INSERT INTO admin_users (id,name,email,password_hash,role,permissions_json,active,must_change_password) SELECT ?,?,?,?,'superadmin',?,1,0 WHERE NOT EXISTS (SELECT 1 FROM admin_users WHERE role='superadmin')"
@@ -66,6 +72,7 @@ export async function onRequestPost({ request, env }) {
       ).bind(id, "bootstrap.superadmin.created", "admin_user", id, JSON.stringify({ email }), id)
     ]);
 
+    stage = "validate_d1_batch_results";
     if (!Number(results?.[0]?.meta?.changes || 0)) {
       return json({ ok: false, error: "O primeiro acesso já foi concluído em outra sessão. Entre com a conta superadministradora existente." }, 409);
     }
@@ -73,6 +80,7 @@ export async function onRequestPost({ request, env }) {
       throw new Error("A transação de criação não concluiu todas as gravações esperadas.");
     }
 
+    stage = "issue_session_cookie";
     return json(
       { ok: true, message: "Superadministrador criado. Você já pode administrar a Rádio Conexão FM." },
       201,
@@ -90,6 +98,13 @@ export async function onRequestPost({ request, env }) {
     if (/no such table|no such column/i.test(message)) {
       return json({ ok: false, error: "A estrutura do banco D1 está incompleta. Verifique a migração inicial antes de repetir o cadastro." }, 503);
     }
-    return json({ ok: false, error: "Não foi possível concluir o primeiro acesso. A operação foi cancelada; consulte os logs de Functions no Cloudflare para identificar a causa." }, 503);
+    // O segredo de bootstrap já foi validado antes de entrar neste bloco.
+    // Retorna diagnóstico limitado para permitir suporte mesmo quando o painel de logs falhar.
+    const safeMessage = message.replace(/[\\r\\n\\t]+/g, " ").slice(0, 180);
+    const diagnostic = `Etapa: ${stage} | Tipo: ${error?.name || "Error"} | Detalhe: ${safeMessage || "sem mensagem"}`;
+    return json({
+      ok: false,
+      error: "Não foi possível concluir o primeiro acesso. " + diagnostic
+    }, 503);
   }
 }
