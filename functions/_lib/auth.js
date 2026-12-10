@@ -1,26 +1,39 @@
+import { pbkdf2 } from "node:crypto";
 import { readCookie, sha256 } from "./http.js";
 const COOKIE = "rcfm_session";
 const SESSION_SECONDS = 60 * 60 * 8;
+const PASSWORD_ITERATIONS = 210000;
+const PASSWORD_KEY_LENGTH = 32;
+
+function derivePassword(password, salt, iterations) {
+  return new Promise((resolve, reject) => {
+    pbkdf2(password, salt, iterations, PASSWORD_KEY_LENGTH, "sha256", (error, derivedKey) => {
+      if (error) reject(error);
+      else resolve(derivedKey);
+    });
+  });
+}
+
 export async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: 210000 }, key, 256);
+  const derived = await derivePassword(password, salt, PASSWORD_ITERATIONS);
   const hex = bytes => [...bytes].map(v => v.toString(16).padStart(2, "0")).join("");
-  return "pbkdf2$210000$" + hex(salt) + "$" + hex(new Uint8Array(bits));
+  return "pbkdf2$" + PASSWORD_ITERATIONS + "$" + hex(salt) + "$" + derived.toString("hex");
 }
+
 export async function verifyPassword(password, stored) {
   const [kind, roundsText, saltHex, expected] = String(stored || "").split("$");
   if (kind !== "pbkdf2" || !saltHex || !expected || !/^[a-f0-9]{32}$/.test(saltHex) || !/^[a-f0-9]{64}$/.test(expected)) return false;
   const rounds = Number(roundsText);
   if (!Number.isInteger(rounds) || rounds < 100000 || rounds > 500000) return false;
   const salt = new Uint8Array(saltHex.match(/.{2}/g).map(v => parseInt(v, 16)));
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: rounds }, key, 256);
-  const actual = [...new Uint8Array(bits)].map(v => v.toString(16).padStart(2, "0")).join("");
+  const derived = await derivePassword(password, salt, rounds);
+  const actual = derived.toString("hex");
   let diff = actual.length ^ expected.length;
   for (let i = 0; i < Math.max(actual.length, expected.length); i++) diff |= (actual.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
   return diff === 0;
 }
+
 export async function createSession(env, userId, request) {
   const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
   const token = [...tokenBytes].map(v => v.toString(16).padStart(2, "0")).join("");
@@ -31,6 +44,7 @@ export async function createSession(env, userId, request) {
     .bind(id, userId, tokenHash, expiresAt, await sha256(request.headers.get("CF-Connecting-IP") || "unknown"), (request.headers.get("User-Agent") || "").slice(0, 300)).run();
   return { token, maxAge: SESSION_SECONDS };
 }
+
 export async function getSessionUser(request, env) {
   const token = readCookie(request, COOKIE);
   if (!token || !env.DB) return null;
@@ -41,4 +55,5 @@ export async function getSessionUser(request, env) {
   try { permissions = JSON.parse(row.permissions_json || "[]"); } catch {}
   return { id: row.id, name: row.name, email: row.email, role: row.role, permissions, must_change_password: !!row.must_change_password, session_id: row.session_id };
 }
+
 export { COOKIE, SESSION_SECONDS };
