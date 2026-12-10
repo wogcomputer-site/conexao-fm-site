@@ -4,6 +4,7 @@ const loginForm = $("#loginForm"), loginMessage = $("#loginMessage");
 const sideNav = $("#sideNav"), userArea = $("#userArea");
 const bootstrapButton = $("#showBootstrapButton");
 let cachedUsers = [];
+let cachedSponsors = [];
 
 function message(target, text, kind = "") {
   target.textContent = text;
@@ -31,7 +32,7 @@ function showApp(user) {
   $("#forcePasswordView").hidden = !mustChange;
   sideNav.hidden = mustChange;
   if (mustChange) {
-    $("#overviewView").hidden = true; $("#moduleView").hidden = true; $("#usersView").hidden = true; $("#requestsView").hidden = true; $("#contentView").hidden = true;
+    $("#overviewView").hidden = true; $("#moduleView").hidden = true; $("#usersView").hidden = true; $("#requestsView").hidden = true; $("#contentView").hidden = true; $("#sponsorsView").hidden = true;
     return;
   }
   sideNav.querySelectorAll("[data-view]").forEach(item => {
@@ -41,7 +42,7 @@ function showApp(user) {
     item.classList.remove("active");
   });
   const canSeeDashboard = user.role === "superadmin" || (Array.isArray(user.permissions) && user.permissions.includes("dashboard"));
-  $("#overviewView").hidden = !canSeeDashboard; $("#moduleView").hidden = true; $("#usersView").hidden = true; $("#requestsView").hidden = true; $("#contentView").hidden = true;
+  $("#overviewView").hidden = !canSeeDashboard; $("#moduleView").hidden = true; $("#usersView").hidden = true; $("#requestsView").hidden = true; $("#contentView").hidden = true; $("#sponsorsView").hidden = true;
   if (canSeeDashboard) {
     const button = sideNav.querySelector('[data-view="overview"]');
     button?.classList.add("active");
@@ -126,6 +127,15 @@ async function loadContent() {
     if(!cachedPosts.length){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent="Nenhum conteúdo cadastrado.";row.append(cell);body.append(row);}
   } catch(error){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent=error.message;row.append(cell);body.append(row);}
 }
+function resetSponsorForm(){const f=$("#sponsorForm");f.reset();f.elements.id.value="";f.elements.contract_value.value="0";f.elements.display_order.value="0";$("#sponsorFormWrap").hidden=true;}
+function fillSponsorForm(s){const f=$("#sponsorForm");f.elements.id.value=s.id;["name","logo_url","website_url","tier","status","starts_at","ends_at","display_order","contact_name","contact_email","contact_phone","description","contract_notes"].forEach(k=>f.elements[k].value=s[k]??"");f.elements.contract_value.value=(Number(s.contract_value_cents||0)/100).toFixed(2);f.elements.deliverables.value=(s.deliverables||[]).join("\\n");$("#sponsorFormWrap").hidden=false;f.elements.name.focus();}
+async function loadSponsors(){
+ const body=$("#sponsorsTableBody");body.textContent="";
+ try{const data=await api("/api/admin/sponsors");cachedSponsors=data.sponsors||[];const tiers={gold:"Ouro",silver:"Prata",bronze:"Bronze",presenter:"Especial"},states={prospect:"Prospecção",active:"Ativo",paused:"Pausado",expired:"Vencido"};
+ cachedSponsors.forEach(s=>{const row=document.createElement("tr");const brand=document.createElement("td");const img=document.createElement("img");img.src=s.logo_url;img.alt="";img.style.cssText="width:76px;height:38px;object-fit:contain;vertical-align:middle;margin-right:8px";brand.append(img,document.createTextNode(s.name));row.append(brand);[tiers[s.tier]||s.tier,(Number(s.contract_value_cents||0)/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}),(s.starts_at||"—")+" até "+(s.ends_at||"—"),states[s.status]||s.status].forEach(v=>{const td=document.createElement("td");td.textContent=v;row.append(td);});const td=document.createElement("td"),edit=document.createElement("button");edit.type="button";edit.className="btn btn-ghost sponsor-edit";edit.dataset.id=s.id;edit.textContent="EDITAR";td.append(edit);row.append(td);body.append(row);});
+ if(!cachedSponsors.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="Nenhum patrocinador cadastrado.";tr.append(td);body.append(tr);}
+ }catch(e){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent=e.message;tr.append(td);body.append(tr);}
+}
 async function loadUsers() {
   const body = $("#usersTableBody"); body.textContent = "";
   try {
@@ -187,17 +197,29 @@ sideNav.addEventListener("click", event => {
   const button = event.target.closest("[data-view]"); if (!button || button.hidden) return;
   sideNav.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item === button));
   const view = button.dataset.view;
-  $("#usersView").hidden = view !== "users"; $("#requestsView").hidden = view !== "requests"; $("#contentView").hidden = view !== "content"; $("#overviewView").hidden = view !== "overview";
-  $("#moduleView").hidden = view === "overview" || view === "users" || view === "requests" || view === "content";
+  $("#usersView").hidden = view !== "users"; $("#requestsView").hidden = view !== "requests"; $("#contentView").hidden = view !== "content"; $("#sponsorsView").hidden = view !== "sponsors"; $("#overviewView").hidden = view !== "overview";
+  $("#moduleView").hidden = view === "overview" || view === "users" || view === "requests" || view === "content" || view === "sponsors";
   if (view === "users") { $("#pageTitle").textContent = "Usuários e permissões"; loadUsers(); return; }
   if (view === "requests") { $("#pageTitle").textContent = "Participações"; loadRequests(); return; }
   if (view === "content") { $("#pageTitle").textContent = "Conteúdo editorial"; loadContent(); return; }
+  if (view === "sponsors") { $("#pageTitle").textContent = "Patrocinadores e parceiros"; loadSponsors(); return; }
   const names = {requests:"Participações",content:"Conteúdo editorial",products:"Produtos",sponsors:"Patrocinadores"};
   $("#pageTitle").textContent = names[view] || "Central de Operações";
   $("#moduleTitle").textContent = names[view] || "";
   $("#moduleMessage").textContent = "O módulo será habilitado após a conclusão e validação dos endpoints correspondentes. Nenhum dado demonstrativo é exibido.";
 });
 $("#requestStatusFilter").addEventListener("change", loadRequests);
+$("#newSponsorButton").addEventListener("click",()=>{resetSponsorForm();$("#sponsorFormWrap").hidden=false;$("#sponsorForm").elements.name.focus();});
+$("#cancelSponsorButton").addEventListener("click",resetSponsorForm);
+$("#sponsorsTableBody").addEventListener("click",event=>{const b=event.target.closest(".sponsor-edit");if(!b)return;const s=cachedSponsors.find(x=>x.id===b.dataset.id);if(s)fillSponsorForm(s);});
+$("#sponsorForm").addEventListener("submit",async event=>{
+ event.preventDefault();const f=event.currentTarget,button=f.querySelector('button[type="submit"]');button.disabled=true;const d=new FormData(f),id=String(d.get("id")||"");
+ const value=Math.round(Number(d.get("contract_value")||0)*100);
+ const payload={name:d.get("name"),logo_url:d.get("logo_url"),website_url:d.get("website_url"),tier:d.get("tier"),status:d.get("status"),contract_value_cents:value,starts_at:d.get("starts_at"),ends_at:d.get("ends_at"),display_order:Number(d.get("display_order")||0),contact_name:d.get("contact_name"),contact_email:d.get("contact_email"),contact_phone:d.get("contact_phone"),description:d.get("description"),deliverables:String(d.get("deliverables")||"").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean),contract_notes:d.get("contract_notes")};
+ try{await api("/api/admin/sponsors",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});message($("#sponsorsMessage"),id?"Patrocinador atualizado.":"Patrocinador cadastrado.","success");resetSponsorForm();await loadSponsors();}
+ catch(e){message($("#sponsorsMessage"),e.message,"error");}
+ finally{button.disabled=false;}
+});
 $("#newContentButton").addEventListener("click",()=>{resetContentForm();$("#contentFormWrap").hidden=false;$("#contentForm").elements.title.focus();});
 $("#cancelContentButton").addEventListener("click",resetContentForm);
 $("#contentTableBody").addEventListener("click",event=>{const button=event.target.closest(".content-edit");if(!button)return;const post=cachedPosts.find(item=>item.id===button.dataset.id);if(post)fillContentForm(post);});
