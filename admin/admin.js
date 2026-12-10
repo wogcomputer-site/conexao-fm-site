@@ -5,6 +5,7 @@ const sideNav = $("#sideNav"), userArea = $("#userArea");
 const bootstrapButton = $("#showBootstrapButton");
 let cachedUsers = [];
 let cachedSponsors = [];
+let cachedProducts = [];
 
 function message(target, text, kind = "") {
   target.textContent = text;
@@ -73,7 +74,7 @@ function showApp(user) {
   $("#forcePasswordView").hidden = !mustChange;
   sideNav.hidden = mustChange;
   if (mustChange) {
-    $("#overviewView").hidden = true; $("#moduleView").hidden = true; $("#usersView").hidden = true; $("#requestsView").hidden = true; $("#contentView").hidden = true; $("#sponsorsView").hidden = true;
+    $("#overviewView").hidden = true; $("#moduleView").hidden = true; $("#usersView").hidden = true; $("#requestsView").hidden = true; $("#contentView").hidden = true; $("#sponsorsView").hidden = true; $("#productsView").hidden = true;
     return;
   }
   sideNav.querySelectorAll("[data-view]").forEach(item => {
@@ -83,7 +84,7 @@ function showApp(user) {
     item.classList.remove("active");
   });
   const canSeeDashboard = user.role === "superadmin" || (Array.isArray(user.permissions) && user.permissions.includes("dashboard"));
-  $("#overviewView").hidden = !canSeeDashboard; $("#moduleView").hidden = true; $("#usersView").hidden = true; $("#requestsView").hidden = true; $("#contentView").hidden = true; $("#sponsorsView").hidden = true;
+  $("#overviewView").hidden = !canSeeDashboard; $("#moduleView").hidden = true; $("#usersView").hidden = true; $("#requestsView").hidden = true; $("#contentView").hidden = true; $("#sponsorsView").hidden = true; $("#productsView").hidden = true;
   if (canSeeDashboard) {
     const button = sideNav.querySelector('[data-view="overview"]');
     button?.classList.add("active");
@@ -168,6 +169,37 @@ async function loadContent() {
     if(!cachedPosts.length){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent="Nenhum conteúdo cadastrado.";row.append(cell);body.append(row);}
   } catch(error){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent=error.message;row.append(cell);body.append(row);}
 }
+
+function resetProductForm() {
+  const form=$("#productForm"); form.reset(); form.elements.id.value="";
+  form.elements.price.value="0"; form.elements.stock.value="0";
+  uploadTasks.delete("product-image"); $("#productFormWrap").hidden=true;
+  $("#productUploadStatus").textContent="JPG, PNG, WebP ou GIF · até 12 MB.";
+}
+function fillProductForm(product) {
+  const form=$("#productForm"); form.elements.id.value=product.id;
+  ["name","slug","category","description","image_url"].forEach(key=>form.elements[key].value=product[key]||"");
+  form.elements.price.value=(Number(product.price_cents||0)/100).toFixed(2);
+  form.elements.stock.value=String(product.stock??0);
+  form.elements.active.checked=product.active===1 && Number(product.stock)>0;
+  $("#productFormWrap").hidden=false; form.elements.name.focus();
+}
+async function loadProducts() {
+  const body=$("#productsTableBody"); body.textContent="";
+  try {
+    const data=await api("/api/admin/products"); cachedProducts=data.products||[];
+    cachedProducts.forEach(product=>{
+      const row=document.createElement("tr");
+      const nameCell=document.createElement("td");
+      if(product.image_url){const img=document.createElement("img");img.src=product.image_url;img.alt="";img.loading="lazy";img.style.cssText="width:54px;height:48px;object-fit:contain;vertical-align:middle;margin-right:9px;border-radius:5px;background:#06142d";nameCell.append(img);}
+      nameCell.append(document.createTextNode(product.name)); row.append(nameCell);
+      [product.category,(Number(product.price_cents||0)/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}),String(product.stock),product.active===1?"Ativo":"Inativo"].forEach(value=>{const cell=document.createElement("td");cell.textContent=value;row.append(cell);});
+      const cell=document.createElement("td"),edit=document.createElement("button");edit.type="button";edit.className="btn btn-ghost product-edit";edit.dataset.id=product.id;edit.textContent="EDITAR";cell.append(edit);row.append(cell);body.append(row);
+    });
+    if(!cachedProducts.length){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=6;cell.textContent="Nenhum produto cadastrado.";row.append(cell);body.append(row);}
+  } catch(error){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=6;cell.textContent=error.message;row.append(cell);body.append(row);}
+}
+
 function resetSponsorForm(){const f=$("#sponsorForm");f.reset();f.elements.id.value="";uploadTasks.delete("sponsor-logo");f.elements.contract_value.value="0";f.elements.display_order.value="0";$("#sponsorFormWrap").hidden=true;$("#logoUploadStatus").textContent="JPG, PNG, WebP ou GIF · até 12 MB."; }
 function fillSponsorForm(s){const f=$("#sponsorForm");f.elements.id.value=s.id;["name","logo_url","website_url","tier","status","starts_at","ends_at","display_order","contact_name","contact_email","contact_phone","description","contract_notes"].forEach(k=>f.elements[k].value=s[k]??"");f.elements.contract_value.value=(Number(s.contract_value_cents||0)/100).toFixed(2);f.elements.deliverables.value=(s.deliverables||[]).join("\n");$("#sponsorFormWrap").hidden=false;f.elements.name.focus();}
 async function loadSponsors(){
@@ -238,12 +270,13 @@ sideNav.addEventListener("click", event => {
   const button = event.target.closest("[data-view]"); if (!button || button.hidden) return;
   sideNav.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item === button));
   const view = button.dataset.view;
-  $("#usersView").hidden = view !== "users"; $("#requestsView").hidden = view !== "requests"; $("#contentView").hidden = view !== "content"; $("#sponsorsView").hidden = view !== "sponsors"; $("#overviewView").hidden = view !== "overview";
-  $("#moduleView").hidden = view === "overview" || view === "users" || view === "requests" || view === "content" || view === "sponsors";
+  $("#usersView").hidden = view !== "users"; $("#requestsView").hidden = view !== "requests"; $("#contentView").hidden = view !== "content"; $("#sponsorsView").hidden = view !== "sponsors"; $("#productsView").hidden = view !== "products"; $("#overviewView").hidden = view !== "overview";
+  $("#moduleView").hidden = view === "overview" || view === "users" || view === "requests" || view === "content" || view === "sponsors" || view === "products";
   if (view === "users") { $("#pageTitle").textContent = "Usuários e permissões"; loadUsers(); return; }
   if (view === "requests") { $("#pageTitle").textContent = "Participações"; loadRequests(); return; }
   if (view === "content") { $("#pageTitle").textContent = "Conteúdo editorial"; loadContent(); return; }
   if (view === "sponsors") { $("#pageTitle").textContent = "Patrocinadores e parceiros"; loadSponsors(); return; }
+  if (view === "products") { $("#pageTitle").textContent = "Produtos"; loadProducts(); return; }
   const names = {requests:"Participações",content:"Conteúdo editorial",products:"Produtos",sponsors:"Patrocinadores"};
   $("#pageTitle").textContent = names[view] || "Central de Operações";
   $("#moduleTitle").textContent = names[view] || "";
@@ -264,6 +297,25 @@ $("#sponsorForm").addEventListener("submit",async event=>{
  catch(e){message($("#sponsorsMessage"),e.message,"error");}
  finally{button.disabled=false;}
 });
+
+$("#newProductButton").addEventListener("click",()=>{resetProductForm();$("#productFormWrap").hidden=false;$("#productForm").elements.name.focus();});
+$("#cancelProductButton").addEventListener("click",resetProductForm);
+bindMediaUpload('#productForm input[name="image_file"]','#productForm input[name="image_url'],"#productUploadStatus","products","product-image");
+$("#productsTableBody").addEventListener("click",event=>{const button=event.target.closest(".product-edit");if(!button)return;const product=cachedProducts.find(item=>item.id===button.dataset.id);if(product)fillProductForm(product);});
+$("#productForm").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');button.disabled=true;
+  const data=new FormData(form),id=String(data.get("id")||"");
+  const payload={name:data.get("name"),slug:data.get("slug"),category:data.get("category"),description:data.get("description"),price_cents:Math.round(Number(data.get("price")||0)*100),stock:Number(data.get("stock")||0),image_url:data.get("image_url"),active:form.elements.active.checked};
+  if(!payload.slug)delete payload.slug;
+  try{
+    await waitForUploads(["product-image"]);payload.image_url=form.elements.image_url.value;
+    const result=await api("/api/admin/products",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});
+    message($("#productsMessage"),result.message|| (id?"Produto atualizado.":"Produto cadastrado."),"success");
+    resetProductForm();await loadProducts();await loadOverview();
+  }catch(error){message($("#productsMessage"),error.message,"error");}
+  finally{button.disabled=false;}
+});
+
 $("#newContentButton").addEventListener("click",()=>{resetContentForm();$("#contentFormWrap").hidden=false;$("#contentForm").elements.title.focus();});
 $("#cancelContentButton").addEventListener("click",resetContentForm);
 $("#contentTableBody").addEventListener("click",event=>{const button=event.target.closest(".content-edit");if(!button)return;const post=cachedPosts.find(item=>item.id===button.dataset.id);if(post)fillContentForm(post);});
