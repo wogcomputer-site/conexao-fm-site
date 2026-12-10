@@ -7,11 +7,12 @@ const SESSION_SECONDS = 60 * 60 * 8;
 // Nunca expõe a chave de configuração nem dados de usuários.
 export async function onRequestGet({ env }) {
   if (!env.DB) return json({ ok: false, can_setup: false, reason: "database_unbound" }, 503);
-  if (!env.BOOTSTRAP_SECRET) return json({ ok: true, can_setup: false, reason: "secret_missing" });
   try {
     const row = await env.DB.prepare("SELECT COUNT(*) AS total FROM admin_users WHERE role='superadmin'").first();
     const canSetup = Number(row?.total || 0) === 0;
-    return json({ ok: true, can_setup: canSetup, reason: canSetup ? "ready" : "already_configured" });
+    if (!canSetup) return json({ ok: true, can_setup: false, reason: "already_configured" });
+    if (!env.BOOTSTRAP_SECRET) return json({ ok: true, can_setup: false, reason: "secret_missing" });
+    return json({ ok: true, can_setup: true, reason: "ready" });
   } catch (error) {
     console.error("[bootstrap] Falha ao consultar estado do primeiro acesso:", error?.message || error);
     return json({ ok: false, can_setup: false, reason: "schema_unavailable" }, 503);
