@@ -14,7 +14,7 @@ Expansão digital da Rádio Conexão FM: site institucional, player público, pa
 - Cloudflare Pages para páginas públicas e painel administrativo.
 - Pages Functions para API server-side.
 - Cloudflare D1 para usuários, sessões, participações, conteúdo, produtos, parceiros e auditoria.
-- Cloudflare R2 poderá armazenar mídia autorizada em etapa própria.
+- Cloudflare R2 armazena mídia autorizada no bucket privado `conexao-fm-media-preview`, vinculado ao ambiente Preview pelo binding `MEDIA`.
 - Segredos de integração ficam exclusivamente nas variáveis protegidas do ambiente Preview.
 - AzuraCast é responsável pelo AutoDJ e pela transmissão.
 
@@ -56,7 +56,6 @@ Não vincular o banco de homologação à Produção. Não aplicar migrations no
 - Endpoint administrativo e credenciais da API AzuraCast.
 - Credenciais e webhook do meio de pagamento escolhido.
 - Provedor e credenciais de frete.
-- Estratégia de upload e armazenamento de mídia.
 
 Nenhuma dessas integrações será declarada concluída sem teste real server-side.
 
@@ -106,5 +105,5 @@ Nenhuma dessas integrações será declarada concluída sem teste real server-si
 - Formatos: JPG, PNG, WebP, GIF, MP3, M4A, OGG, MP4, WebM e PDF, com validação de assinatura e limites por tipo.
 - A rota de entrega suporta solicitações HTTP Range para reprodução e busca em mídia compatível.
 - Os formulários de conteúdo e patrocinadores podem enviar arquivos diretamente ao R2; as URLs internas são gravadas nos registros existentes.
-- Configurar o binding `MEDIA` no ambiente Preview do Cloudflare Pages apontando para o bucket acima. Não criar binding no Production.
+- Binding `MEDIA` confirmado no ambiente Preview do Cloudflare Pages, apontando para o bucket privado acima. Não criar binding no Production.
 - O endpoint `/api/health` informa se o binding R2 está presente, sem expor credenciais.
