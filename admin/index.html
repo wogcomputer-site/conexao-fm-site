@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#06132f"><meta name="robots" content="noindex,nofollow">
 <title>Painel Administrativo | Rádio Conexão FM</title>
 <link rel="icon" href="../assets/radio-logo.webp" type="image/webp">
-<link rel="stylesheet" href="admin.css?v=1.1.1-content-1">
+<link rel="stylesheet" href="admin.css?v=1.1.1-sponsors-1">
 </head>
 <body>
 <div class="shell">
@@ -94,6 +94,34 @@
           <div class="table-wrap"><table class="users-table"><thead><tr><th>Título</th><th>Tipo</th><th>Situação</th><th>Atualizado</th><th>Ações</th></tr></thead><tbody id="contentTableBody"><tr><td colspan="5">Carregando conteúdos…</td></tr></tbody></table></div>
         </div>
       </section>
+      <section id="sponsorsView" class="view" hidden>
+        <div class="panel user-panel">
+          <div class="user-panel-head"><div><span class="eyebrow">COMERCIAL E PARCERIAS</span><h2>Patrocinadores e parceiros</h2><p>Gerencie cotas, contratos, logomarcas e presença no site público.</p></div><button id="newSponsorButton" class="btn btn-primary" type="button">NOVO PATROCINADOR</button></div>
+          <p id="sponsorsMessage" class="message" role="status"></p>
+          <div id="sponsorFormWrap" class="content-form-wrap" hidden>
+            <form id="sponsorForm" class="content-form">
+              <input type="hidden" name="id">
+              <label>Empresa / marca<input name="name" required maxlength="140"></label>
+              <label>URL da logomarca (https)<input name="logo_url" type="url" required placeholder="https://…" maxlength="1000"></label>
+              <label>Site / página comercial<input name="website_url" type="url" placeholder="https://…" maxlength="1000"></label>
+              <label>Cota<select name="tier"><option value="gold">Ouro</option><option value="silver">Prata</option><option value="bronze">Bronze</option><option value="presenter">Apresenta / Especial</option></select></label>
+              <label>Situação<select name="status"><option value="prospect">Prospecção</option><option value="active">Ativo</option><option value="paused">Pausado</option><option value="expired">Vencido</option></select></label>
+              <label>Valor contratado (R$)<input name="contract_value" type="number" min="0" step="0.01" value="0"></label>
+              <label>Início do contrato<input name="starts_at" type="date"></label>
+              <label>Fim do contrato<input name="ends_at" type="date"></label>
+              <label>Ordem de exibição<input name="display_order" type="number" min="0" max="9999" value="0"></label>
+              <label>Contato responsável<input name="contact_name" maxlength="120"></label>
+              <label>E-mail comercial<input name="contact_email" type="email" maxlength="254"></label>
+              <label>Telefone comercial<input name="contact_phone" maxlength="40"></label>
+              <label>Descrição institucional<input name="description" maxlength="1200"></label>
+              <label>Entregas contratadas (uma por linha)<textarea name="deliverables" rows="4" placeholder="Logo na página inicial&#10;Menção em programa&#10;Publicação mensal"></textarea></label>
+              <label>Observações do contrato<textarea name="contract_notes" rows="3" maxlength="2000"></textarea></label>
+              <div class="form-actions"><button class="btn btn-primary" type="submit">SALVAR PATROCINADOR</button><button id="cancelSponsorButton" class="btn btn-ghost" type="button">CANCELAR</button></div>
+            </form>
+          </div>
+          <div class="table-wrap"><table class="users-table"><thead><tr><th>Marca</th><th>Cota</th><th>Contrato</th><th>Vigência</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="sponsorsTableBody"><tr><td colspan="6">Carregando patrocinadores…</td></tr></tbody></table></div>
+        </div>
+      </section>
       <section id="usersView" class="view" hidden>
         <div class="panel user-panel">
           <div class="user-panel-head"><div><span class="eyebrow">ACESSO E SEGURANÇA</span><h2>Usuários e permissões</h2><p>Cadastre a equipe e limite o acesso conforme as responsabilidades.</p></div><button id="newUserButton" class="btn btn-primary" type="button">NOVO USUÁRIO</button></div>
@@ -126,5 +154,5 @@
     <div id="globalMessage" class="global-message" role="status"></div>
   </main>
 </div>
-<script src="admin.js?v=1.1.1-content-1"></script>
+<script src="admin.js?v=1.1.1-sponsors-1"></script>
 </body></html>
