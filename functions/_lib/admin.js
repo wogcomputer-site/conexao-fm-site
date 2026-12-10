@@ -10,6 +10,7 @@ export async function requireSuperadmin(request, env) {
   if (!env.DB) return { response: json({ ok: false, error: "Banco D1 não está vinculado a este ambiente." }, 503) };
   const user = await getSessionUser(request, env);
   if (!user) return { response: json({ ok: false, error: "Autenticação necessária." }, 401) };
+  if (user.must_change_password) return { response: json({ ok: false, error: "Altere sua senha antes de acessar a administração." }, 403) };
   if (user.role !== "superadmin") return { response: json({ ok: false, error: "Apenas o superadministrador pode gerenciar usuários." }, 403) };
   return { user };
 }
@@ -41,6 +42,7 @@ export async function requirePermission(request, env, permission) {
   if (!env.DB) return { response: json({ ok: false, error: "Banco D1 não está vinculado a este ambiente." }, 503) };
   const user = await getSessionUser(request, env);
   if (!user) return { response: json({ ok: false, error: "Autenticação necessária." }, 401) };
+  if (user.must_change_password) return { response: json({ ok: false, error: "Altere sua senha antes de acessar a administração." }, 403) };
   const allowed = user.role === "superadmin" || (Array.isArray(user.permissions) && user.permissions.includes(permission));
   if (!allowed) return { response: json({ ok: false, error: "Permissão insuficiente para este módulo." }, 403) };
   return { user };
