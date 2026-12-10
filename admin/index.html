@@ -17,6 +17,7 @@
       <button class="nav-item" data-view="content">▤ <span>Conteúdo editorial</span></button>
       <button class="nav-item" data-view="products">▣ <span>Produtos</span></button>
       <button class="nav-item" data-view="sponsors">✦ <span>Patrocinadores</span></button>
+      <button class="nav-item" data-view="users">♙ <span>Usuários e permissões</span></button>
       <a class="nav-item" href="../index.html">↗ <span>Ver site público</span></a>
     </nav>
     <div class="sidebar-foot">WOG COMPUTER · Tecnologia e gestão</div>
@@ -48,6 +49,34 @@
         <div class="panel"><h3>Próximos módulos</h3><p>Usuários e permissões · Grade de programação · Integração AzuraCast · Loja e pedidos · Relatórios e auditoria.</p></div>
       </div>
       <div id="moduleView" class="view" hidden><div class="panel"><h2 id="moduleTitle"></h2><p id="moduleMessage">Este módulo será habilitado na próxima etapa de implantação.</p></div></div>
+      <section id="usersView" class="view" hidden>
+        <div class="panel user-panel">
+          <div class="user-panel-head"><div><span class="eyebrow">ACESSO E SEGURANÇA</span><h2>Usuários e permissões</h2><p>Cadastre a equipe e limite o acesso conforme as responsabilidades.</p></div><button id="newUserButton" class="btn btn-primary" type="button">NOVO USUÁRIO</button></div>
+          <p id="usersMessage" class="message" role="status"></p>
+          <div class="user-form-wrap" id="userFormWrap" hidden>
+            <form id="userForm" class="user-form">
+              <input type="hidden" name="id">
+              <label>Nome completo<input name="name" required maxlength="100"></label>
+              <label>E-mail<input name="email" type="email" required maxlength="254"></label>
+              <label>Perfil<select name="role" required><option value="admin">Administrador</option><option value="editor">Editor</option><option value="moderator">Moderador</option></select></label>
+              <label>Senha inicial<input name="password" type="password" minlength="14" autocomplete="new-password"><small>Obrigatória no cadastro; opcional na edição. Mínimo de 14 caracteres.</small></label>
+              <fieldset><legend>Permissões</legend><div class="permission-grid">
+                <label><input type="checkbox" name="permissions" value="dashboard"> Dashboard</label>
+                <label><input type="checkbox" name="permissions" value="requests"> Participações</label>
+                <label><input type="checkbox" name="permissions" value="content"> Conteúdo</label>
+                <label><input type="checkbox" name="permissions" value="products"> Produtos</label>
+                <label><input type="checkbox" name="permissions" value="sponsors"> Patrocinadores</label>
+                <label><input type="checkbox" name="permissions" value="streaming"> Streaming</label>
+                <label><input type="checkbox" name="permissions" value="settings"> Configurações</label>
+                <label><input type="checkbox" name="permissions" value="reports"> Relatórios</label>
+              </div></fieldset>
+              <label class="active-toggle"><input type="checkbox" name="active" checked> Usuário ativo</label>
+              <div class="form-actions"><button class="btn btn-primary" type="submit">SALVAR USUÁRIO</button><button id="cancelUserButton" class="btn btn-ghost" type="button">CANCELAR</button></div>
+            </form>
+          </div>
+          <div class="table-wrap"><table class="users-table"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th><th>Ações</th></tr></thead><tbody id="usersTableBody"><tr><td colspan="5">Carregando usuários…</td></tr></tbody></table></div>
+        </div>
+      </section>
     </section>
     <div id="globalMessage" class="global-message" role="status"></div>
   </main>
