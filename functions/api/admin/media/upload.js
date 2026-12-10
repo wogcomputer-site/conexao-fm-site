@@ -62,6 +62,7 @@ export async function onRequestPost({ request, env }) {
       .run();
     return json({ ok: true, key, url: `/api/media?key=${encodeURIComponent(key)}`, contentType: type, size: file.size }, 201);
   } catch (error) {
+    try { await env.MEDIA.delete(key); } catch {}
     console.error("[media-upload]", error?.message || error);
     return json({ ok: false, error: "Não foi possível armazenar o arquivo no R2." }, 503);
   }
