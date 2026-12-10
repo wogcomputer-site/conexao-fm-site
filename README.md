@@ -73,3 +73,25 @@ Nenhuma dessas integrações será declarada concluída sem teste real server-si
 - Implementados endpoints de autenticação, sessão e criação protegida do superadministrador.
 - Criado o esqueleto visual da Central de Operações.
 - Mantida a main sem alterações.
+ 
+## Conteúdo editorial público
+- `/noticias.html`: listagem pública de conteúdos publicados.
+- `/noticia.html?slug=...`: leitura individual de notícia, podcast, vídeo ou evento.
+- `/api/content`: consulta pública; somente conteúdos publicados ou agendados cuja data já chegou.
+- A página inicial apresenta as três publicações mais recentes.
+- Publicações em rascunho e arquivadas não são exibidas publicamente.
+
+## Patrocinadores e parceiros — expansão comercial
+- `/api/admin/sponsors`: cadastro, consulta e atualização restritos à permissão `sponsors`.
+- `/api/sponsors`: exibe somente marcas ativas dentro da vigência contratual.
+- Cotas: `gold` (Ouro), `silver` (Prata), `bronze` (Bronze) e `presenter` (Apresenta/Especial).
+- Campos comerciais: valor contratado em centavos, situação, vigência, contato, entregas e observações.
+- `migrations/0002_sponsor_commercial.sql`: expansão da tabela sponsors. Aplicar somente no D1 Preview/homologação após confirmar a migration 0001.
+- Comando de aplicação no Preview: `npx wrangler d1 migrations apply conexao-fm-db --remote --env preview` (executar a partir da raiz do repositório, após conferir a conta e o banco selecionados).
+- A migration 0002 ainda precisa ser aplicada manualmente no D1 Preview; a implantação Pages não executa migrations automaticamente.
+- Não aplicar no banco de Produção nesta fase.
+
+## Regras comerciais
+- O status `active` e as datas de vigência determinam a exibição pública.
+- Os valores contratuais são dados internos e não são expostos pela API pública.
+- A cota define a hierarquia visual; o contrato e o plano de mídia devem definir as entregas efetivamente prometidas.
