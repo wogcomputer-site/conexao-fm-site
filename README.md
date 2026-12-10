@@ -107,3 +107,12 @@ Nenhuma dessas integrações será declarada concluída sem teste real server-si
 - Os formulários de conteúdo e patrocinadores podem enviar arquivos diretamente ao R2; as URLs internas são gravadas nos registros existentes.
 - Binding `MEDIA` confirmado no ambiente Preview do Cloudflare Pages, apontando para o bucket privado acima. Não criar binding no Production.
 - O endpoint `/api/health` informa se o binding R2 está presente, sem expor credenciais.
+
+## Catálogo de produtos e imagens R2 — Preview
+- O módulo administrativo de Produtos utiliza a tabela `products` da migration inicial 0001; não exige nova migration nesta etapa.
+- API administrativa: `/api/admin/products` (GET/POST/PATCH), protegida pela permissão `products`.
+- Imagens são enviadas pelo endpoint autenticado `/api/admin/media/upload`, escopo `products`, e armazenadas no bucket R2 privado pelo binding `MEDIA`.
+- O formulário grava a URL interna `/api/media?key=...` no campo `image_url`; o bucket não recebe acesso público.
+- Produtos sem estoque não podem ficar ativos. A ativação solicitada pelo administrador é gravada somente quando `stock > 0`.
+- Cadastro e edição registram eventos em `audit_logs`.
+- Esta etapa habilita cadastro e gestão administrativa do catálogo; carrinho, checkout, pagamentos e publicação comercial completa da Loja permanecem fora deste escopo.
