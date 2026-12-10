@@ -100,7 +100,7 @@ export async function onRequestPost({ request, env }) {
     }
     // O segredo de bootstrap já foi validado antes de entrar neste bloco.
     // Retorna diagnóstico limitado para permitir suporte mesmo quando o painel de logs falhar.
-    const safeMessage = message.replace(/[\\r\\n\\t]+/g, " ").slice(0, 180);
+    const safeMessage = message.replace(/[\r\n\t]+/g, " ").slice(0, 180);
     const diagnostic = `Etapa: ${stage} | Tipo: ${error?.name || "Error"} | Detalhe: ${safeMessage || "sem mensagem"}`;
     return json({
       ok: false,
