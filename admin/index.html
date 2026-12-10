@@ -63,6 +63,15 @@
         <div class="panel"><h3>Próximos módulos</h3><p>Usuários e permissões · Grade de programação · Integração AzuraCast · Loja e pedidos · Relatórios e auditoria.</p></div>
       </div>
       <div id="moduleView" class="view" hidden><div class="panel"><h2 id="moduleTitle"></h2><p id="moduleMessage">Este módulo será habilitado na próxima etapa de implantação.</p></div></div>
+      <section id="requestsView" class="view" hidden>
+        <div class="panel user-panel">
+          <div class="user-panel-head"><div><span class="eyebrow">RELACIONAMENTO COM A AUDIÊNCIA</span><h2>Participações recebidas</h2><p>Analise pedidos de música, oração, testemunhos e mensagens da comunidade.</p></div>
+            <select id="requestStatusFilter" aria-label="Filtrar solicitações"><option value="all">Todas</option><option value="pending">Pendentes</option><option value="approved">Aprovadas</option><option value="rejected">Recusadas</option><option value="published">Publicadas</option><option value="archived">Arquivadas</option></select>
+          </div>
+          <p id="requestsMessage" class="message" role="status"></p>
+          <div class="table-wrap"><table class="users-table"><thead><tr><th>Data</th><th>Tipo</th><th>Nome</th><th>Cidade</th><th>Mensagem</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="requestsTableBody"><tr><td colspan="7">Carregando solicitações…</td></tr></tbody></table></div>
+        </div>
+      </section>
       <section id="usersView" class="view" hidden>
         <div class="panel user-panel">
           <div class="user-panel-head"><div><span class="eyebrow">ACESSO E SEGURANÇA</span><h2>Usuários e permissões</h2><p>Cadastre a equipe e limite o acesso conforme as responsabilidades.</p></div><button id="newUserButton" class="btn btn-primary" type="button">NOVO USUÁRIO</button></div>
