@@ -1,5 +1,5 @@
 import { json } from "../../_lib/http.js";
-import { getSessionUser } from "../../../_lib/auth.js";
+import { getSessionUser } from "../../_lib/auth.js";
 
 export async function onRequestGet({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "Banco D1 não está vinculado a este ambiente." }, 503);
