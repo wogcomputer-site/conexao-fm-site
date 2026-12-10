@@ -300,7 +300,7 @@ $("#sponsorForm").addEventListener("submit",async event=>{
 
 $("#newProductButton").addEventListener("click",()=>{resetProductForm();$("#productFormWrap").hidden=false;$("#productForm").elements.name.focus();});
 $("#cancelProductButton").addEventListener("click",resetProductForm);
-bindMediaUpload('#productForm input[name="image_file"]','#productForm input[name="image_url'],"#productUploadStatus","products","product-image");
+bindMediaUpload('#productForm input[name="image_file"]','#productForm input[name="image_url"]',"#productUploadStatus","products","product-image");
 $("#productsTableBody").addEventListener("click",event=>{const button=event.target.closest(".product-edit");if(!button)return;const product=cachedProducts.find(item=>item.id===button.dataset.id);if(product)fillProductForm(product);});
 $("#productForm").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');button.disabled=true;
