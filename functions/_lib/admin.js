@@ -36,3 +36,12 @@ export function safeUser(row) {
     created_at: row.created_at
   };
 }
+
+export async function requirePermission(request, env, permission) {
+  if (!env.DB) return { response: json({ ok: false, error: "Banco D1 não está vinculado a este ambiente." }, 503) };
+  const user = await getSessionUser(request, env);
+  if (!user) return { response: json({ ok: false, error: "Autenticação necessária." }, 401) };
+  const allowed = user.role === "superadmin" || (Array.isArray(user.permissions) && user.permissions.includes(permission));
+  if (!allowed) return { response: json({ ok: false, error: "Permissão insuficiente para este módulo." }, 403) };
+  return { user };
+}
