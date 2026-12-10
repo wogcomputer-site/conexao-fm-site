@@ -43,6 +43,20 @@
       </form>
     </section>
     <section id="appView" hidden>
+      <section id="forcePasswordView" class="view" hidden>
+        <div class="auth-card password-change-card">
+          <span class="eyebrow">SEGURANÇA DA CONTA</span>
+          <h2>Defina sua senha pessoal</h2>
+          <p>Por segurança, altere a senha temporária antes de acessar os módulos administrativos.</p>
+          <form id="forcePasswordForm" class="password-change-form">
+            <label>Senha atual<input name="currentPassword" type="password" autocomplete="current-password" required></label>
+            <label>Nova senha<input name="newPassword" type="password" minlength="14" autocomplete="new-password" required><small>Mínimo de 14 caracteres.</small></label>
+            <label>Confirme a nova senha<input name="confirmPassword" type="password" minlength="14" autocomplete="new-password" required></label>
+            <button class="btn btn-primary" type="submit">ALTERAR SENHA</button>
+            <p id="passwordChangeMessage" class="message" role="status"></p>
+          </form>
+        </div>
+      </section>
       <div id="overviewView" class="view">
         <div class="welcome"><div><span class="eyebrow">AMBIENTE ADMINISTRATIVO</span><h2>Bem-vindo à Central de Operações</h2><p>Gerencie os recursos da Rádio Conexão FM em um único lugar.</p></div><span class="environment">HOMOLOGAÇÃO · PREVIEW</span></div>
         <div class="stats"><article><span>Participações pendentes</span><strong id="pendingCount">—</strong><small>Pedidos aguardando análise</small></article><article><span>Conteúdos publicados</span><strong id="publishedCount">—</strong><small>Notícias, vídeos e podcasts</small></article><article><span>Produtos ativos</span><strong id="productsCount">—</strong><small>Catálogo da Rádio</small></article><article><span>Patrocinadores ativos</span><strong id="sponsorsCount">—</strong><small>Parceiros em exibição</small></article></div>
