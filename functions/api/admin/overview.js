@@ -1,11 +1,9 @@
 import { json } from "../../_lib/http.js";
-import { getSessionUser } from "../../_lib/auth.js";
+import { requirePermission } from "../../_lib/admin.js";
 
 export async function onRequestGet({ request, env }) {
-  if (!env.DB) return json({ ok: false, error: "Banco D1 não está vinculado a este ambiente." }, 503);
-  const user = await getSessionUser(request, env);
-  if (!user) return json({ ok: false, error: "Acesso administrativo necessário." }, 401);
-  if (!["superadmin", "admin"].includes(user.role)) return json({ ok: false, error: "Permissão insuficiente." }, 403);
+  const access = await requirePermission(request, env, "dashboard");
+  if (access.response) return access.response;
   const [pending, posts, products, sponsors] = await Promise.all([
     env.DB.prepare("SELECT COUNT(*) AS total FROM participation_requests WHERE status='pending'").first(),
     env.DB.prepare("SELECT COUNT(*) AS total FROM editorial_posts WHERE status='published'").first(),
