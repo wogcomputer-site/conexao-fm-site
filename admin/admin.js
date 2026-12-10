@@ -255,7 +255,7 @@ $("#sponsorForm").addEventListener("submit",async event=>{
  event.preventDefault();const f=event.currentTarget,button=f.querySelector('button[type="submit"]');button.disabled=true;const d=new FormData(f),id=String(d.get("id")||"");
  const value=Math.round(Number(d.get("contract_value")||0)*100);
  const payload={name:d.get("name"),logo_url:d.get("logo_url"),website_url:d.get("website_url"),tier:d.get("tier"),status:d.get("status"),contract_value_cents:value,starts_at:d.get("starts_at"),ends_at:d.get("ends_at"),display_order:Number(d.get("display_order")||0),contact_name:d.get("contact_name"),contact_email:d.get("contact_email"),contact_phone:d.get("contact_phone"),description:d.get("description"),deliverables:String(d.get("deliverables")||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),contract_notes:d.get("contract_notes")};
- try{await waitForUploads(["sponsor-logo"]);payload.logo_url=d.get("logo_url");await api("/api/admin/sponsors",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});message($("#sponsorsMessage"),id?"Patrocinador atualizado.":"Patrocinador cadastrado.","success");resetSponsorForm();await loadSponsors();}
+ try{await waitForUploads(["sponsor-logo"]);payload.logo_url=f.elements.logo_url.value;await api("/api/admin/sponsors",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});message($("#sponsorsMessage"),id?"Patrocinador atualizado.":"Patrocinador cadastrado.","success");resetSponsorForm();await loadSponsors();}
  catch(e){message($("#sponsorsMessage"),e.message,"error");}
  finally{button.disabled=false;}
 });
@@ -267,7 +267,7 @@ $("#contentForm").addEventListener("submit",async event=>{
   const data=new FormData(form),id=String(data.get("id")||"");
   const payload={title:data.get("title"),slug:data.get("slug"),content_type:data.get("content_type"),status:data.get("status"),summary:data.get("summary"),body:data.get("body"),cover_url:data.get("cover_url"),media_url:data.get("media_url"),scheduled_at:data.get("scheduled_at")};
   if(!payload.slug)delete payload.slug;
-  try{await waitForUploads(["content-cover","content-media"]);payload.cover_url=data.get("cover_url");payload.media_url=data.get("media_url");await api(id?"/api/admin/content":"/api/admin/content",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});message($("#contentMessage"),id?"Conteúdo atualizado.":"Conteúdo cadastrado.","success");resetContentForm();await loadContent();}
+  try{await waitForUploads(["content-cover","content-media"]);payload.cover_url=form.elements.cover_url.value;payload.media_url=form.elements.media_url.value;await api(id?"/api/admin/content":"/api/admin/content",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});message($("#contentMessage"),id?"Conteúdo atualizado.":"Conteúdo cadastrado.","success");resetContentForm();await loadContent();}
   catch(error){message($("#contentMessage"),error.message,"error");}
   finally{button.disabled=false;}
 });
