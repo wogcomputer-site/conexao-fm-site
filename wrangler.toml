@@ -2,5 +2,10 @@ name = "conexao-fm-site"
 compatibility_date = "2026-12-10"
 pages_build_output_dir = "."
 
-# O binding D1 é configurado no Cloudflare Pages por ambiente.
-# Preview: DB -> conexao-fm-db. Não vincular este banco à Produção.
+# O banco de homologação fica disponível somente nas implantações Preview.
+# A configuração Production permanece sem binding D1.
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "conexao-fm-db"
+database_id = "a7d6a944-ac80-4412-9b7b-a5a326eb7ea2"
