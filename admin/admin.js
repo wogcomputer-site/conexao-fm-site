@@ -170,24 +170,67 @@ async function loadContent() {
   } catch(error){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent=error.message;row.append(cell);body.append(row);}
 }
 
+let productGallery = [];
+let productCoverIndex = 0;
+
+function syncProductGallery() {
+  const form=$("#productForm");
+  productGallery=productGallery.filter(item=>item && typeof item.url==="string" && item.url.trim()).slice(0,5);
+  if(!productGallery.length) productCoverIndex=0;
+  else if(productCoverIndex<0 || productCoverIndex>=productGallery.length) productCoverIndex=0;
+  form.elements.images_json.value=JSON.stringify(productGallery.map(item=>item.url));
+  form.elements.cover_index.value=String(productCoverIndex);
+  form.elements.image_url.value=productGallery[productCoverIndex]?.url || "";
+}
+function renderProductGallery() {
+  const host=$("#productGallerySlots"); host.replaceChildren();
+  productGallery.forEach((item,index)=>{
+    const card=document.createElement("div"); card.className="product-gallery-slot";
+    const top=document.createElement("div"); top.className="product-gallery-slot-top";
+    const label=document.createElement("strong"); label.textContent="Imagem "+(index+1);
+    const coverLabel=document.createElement("label"); coverLabel.className="product-cover-choice";
+    const radio=document.createElement("input"); radio.type="radio";radio.name="product_cover_choice";radio.checked=index===productCoverIndex;radio.setAttribute("aria-label","Definir imagem "+(index+1)+" como capa");
+    radio.addEventListener("change",()=>{productCoverIndex=index;syncProductGallery();renderProductGallery();});
+    coverLabel.append(radio,document.createTextNode(" Usar como capa"));
+    top.append(label,coverLabel);
+    const controls=document.createElement("div");controls.className="product-gallery-slot-controls";
+    const url=document.createElement("input");url.type="url";url.placeholder="https://… ou URL de mídia R2";url.value=item.url;url.maxLength=1000;url.setAttribute("aria-label","Link da imagem "+(index+1));
+    url.addEventListener("change",()=>{item.url=url.value.trim();syncProductGallery();renderProductGallery();});
+    const file=document.createElement("input");file.type="file";file.accept="image/jpeg,image/png,image/webp,image/gif";file.setAttribute("aria-label","Enviar imagem "+(index+1)+" ao R2");
+    file.addEventListener("change",async()=>{
+      const selected=file.files?.[0];if(!selected)return;
+      const status=$("#productUploadStatus");status.textContent="Enviando imagem "+(index+1)+" ao R2…";
+      try{const result=await uploadMedia(selected,"products");item.url=result.url;syncProductGallery();renderProductGallery();status.textContent="Imagem enviada ao R2. Você pode escolher outra capa ou remover a foto.";}
+      catch(error){status.textContent=error.message||"Falha no envio da imagem.";}
+    });
+    const remove=document.createElement("button");remove.type="button";remove.className="btn btn-ghost product-image-remove";remove.textContent="EXCLUIR FOTO";
+    remove.addEventListener("click",()=>{productGallery.splice(index,1);if(productCoverIndex===index)productCoverIndex=0;else if(productCoverIndex>index)productCoverIndex--;syncProductGallery();renderProductGallery();});
+    const preview=document.createElement("img");preview.className="product-gallery-preview";preview.alt="Prévia da imagem "+(index+1);preview.hidden=!item.url;if(item.url)preview.src=item.url;
+    controls.append(url,file,remove);card.append(top,preview,controls);host.append(card);
+  });
+  $("#addProductImageButton").disabled=productGallery.length>=5;
+  $("#addProductImageButton").textContent=productGallery.length>=5?"LIMITE DE 5 IMAGENS ATINGIDO":"+ ADICIONAR IMAGEM";
+  syncProductGallery();
+}
 function resetProductForm() {
-  const form=$("#productForm"); form.reset(); form.elements.id.value="";
-  form.elements.price.value="0"; form.elements.stock.value="0"; form.elements.images_json.value="[]";
-  uploadTasks.delete("product-gallery"); $("#productFormWrap").hidden=true;
-  $("#productUploadStatus").textContent="Selecione de 3 a 5 fotos. JPG, PNG, WebP ou GIF · até 12 MB por imagem. A primeira será a capa.";
-  $("#productGalleryCurrent").textContent="";
+  const form=$("#productForm");form.reset();form.elements.id.value="";
+  form.elements.price.value="0";form.elements.stock.value="0";
+  productGallery=[];productCoverIndex=0;syncProductGallery();renderProductGallery();
+  uploadTasks.delete("product-gallery");$("#productFormWrap").hidden=true;
+  $("#productUploadStatus").textContent="Você pode cadastrar até cinco links de imagem ou enviar arquivos ao R2.";
 }
 function fillProductForm(product) {
-  const form=$("#productForm"); form.elements.id.value=product.id;
-  ["name","slug","category","description","image_url","payment_url"].forEach(key=>form.elements[key].value=product[key]||"");
-  let images=[]; try { images=JSON.parse(product.images_json||"[]"); } catch {}
-  if(!Array.isArray(images)) images=[]; if(!images.length && product.image_url) images=[product.image_url];
-  form.elements.images_json.value=JSON.stringify(images.slice(0,5));
-  $("#productGalleryCurrent").textContent=images.length ? images.length+" imagem(ns) já vinculada(s). Selecione novas fotos para substituir a galeria." : "Nenhuma imagem cadastrada.";
+  const form=$("#productForm");form.elements.id.value=product.id;
+  ["name","slug","category","description","payment_url"].forEach(key=>form.elements[key].value=product[key]||"");
+  let images=[];try{images=JSON.parse(product.images_json||"[]");}catch{}
+  if(!Array.isArray(images))images=[];
+  if(!images.length&&product.image_url)images=[product.image_url];
+  productGallery=images.slice(0,5).map(url=>({url:String(url)}));
+  productCoverIndex=Math.max(0,productGallery.findIndex(item=>item.url===product.image_url));
   form.elements.price.value=(Number(product.price_cents||0)/100).toFixed(2);
   form.elements.stock.value=String(product.stock??0);
-  form.elements.active.checked=product.active===1 && Number(product.stock)>0;
-  $("#productFormWrap").hidden=false; form.elements.name.focus();
+  form.elements.active.checked=product.active===1&&Number(product.stock)>0;
+  renderProductGallery();$("#productFormWrap").hidden=false;form.elements.name.focus();
 }
 async function loadProducts() {
   const body=$("#productsTableBody"); body.textContent="";
@@ -305,23 +348,7 @@ $("#sponsorForm").addEventListener("submit",async event=>{
 
 $("#newProductButton").addEventListener("click",()=>{resetProductForm();$("#productFormWrap").hidden=false;$("#productForm").elements.name.focus();});
 $("#cancelProductButton").addEventListener("click",resetProductForm);
-$("#productForm input[name='gallery_files']").addEventListener("change", () => {
-  const input=$("#productForm input[name='gallery_files']");
-  const files=[...(input.files||[])], status=$("#productUploadStatus");
-  if(!files.length) return;
-  if(files.length<3||files.length>5){status.textContent="Selecione de três a cinco imagens.";status.className="upload-status error";return;}
-  status.textContent="Enviando "+files.length+" imagem(ns) ao R2…";status.className="upload-status";
-  const task=(async()=>{
-    const uploaded=[];
-    for(const file of files){const result=await uploadMedia(file,"products");uploaded.push(result.url);}
-    $("#productForm").elements.images_json.value=JSON.stringify(uploaded);
-    $("#productForm").elements.image_url.value=uploaded[0]||"";
-    $("#productGalleryCurrent").textContent=uploaded.length+" imagem(ns) enviada(s) e pronta(s) para salvar.";
-    status.textContent="Galeria enviada ao R2 com sucesso.";status.className="upload-status success";
-    return {ok:true};
-  })().catch(error=>{status.textContent=error.message;status.className="upload-status error";return {ok:false,error};});
-  uploadTasks.set("product-gallery",task);
-});
+$("#addProductImageButton").addEventListener("click",()=>{if(productGallery.length>=5)return;productGallery.push({url:""});renderProductGallery();});
 $("#productsTableBody").addEventListener("click",event=>{const button=event.target.closest(".product-edit");if(!button)return;const product=cachedProducts.find(item=>item.id===button.dataset.id);if(product)fillProductForm(product);});
 $("#productForm").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');button.disabled=true;
@@ -329,7 +356,7 @@ $("#productForm").addEventListener("submit",async event=>{
   const payload={name:data.get("name"),slug:data.get("slug"),category:data.get("category"),description:data.get("description"),price_cents:Math.round(Number(data.get("price")||0)*100),stock:Number(data.get("stock")||0),image_url:data.get("image_url"),payment_url:data.get("payment_url"),active:form.elements.active.checked};
   if(!payload.slug)delete payload.slug;
   try{
-    await waitForUploads(["product-gallery"]);payload.image_url=form.elements.image_url.value;payload.images=JSON.parse(form.elements.images_json.value||"[]");
+    payload.images=productGallery.map(item=>item.url.trim()).filter(Boolean);payload.image_url=payload.images[productCoverIndex]||"";
     const result=await api("/api/admin/products",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});
     message($("#productsMessage"),result.message|| (id?"Produto atualizado.":"Produto cadastrado."),"success");
     resetProductForm();await loadProducts();await loadOverview();
