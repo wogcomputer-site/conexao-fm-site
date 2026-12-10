@@ -99,11 +99,21 @@ async function loadPublicContent() {
       }
     }catch(error){[homeGrid,newsGrid,detail].filter(Boolean).forEach(el=>{el.textContent="Não foi possível carregar o conteúdo neste momento.";});console.warn(error);}
   }
-  const sponsorTargets=[$("#homeSponsorStrip"),$("#partnersPageGrid")].filter(Boolean);
+  const sponsorTargets=[$("#homeGoldSponsor"),$("#homeSilverSponsors"),$("#homeBronzeSponsors"),$("#partnersPageGrid")].filter(Boolean);
   if(sponsorTargets.length){
     try{
       const response=await fetch("/api/sponsors",{cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.error||"Falha ao carregar parceiros.");
-      sponsorTargets.forEach(target=>{target.textContent="";(data.sponsors||[]).forEach(s=>{const a=document.createElement("a");a.className="sponsor-logo-card tier-"+s.tier;a.href=s.website_url||"#";if(s.website_url){a.target="_blank";a.rel="noopener";}const img=document.createElement("img");img.src=s.logo_url;img.alt=s.name;img.loading="lazy";const name=document.createElement("span");name.textContent=s.name;a.append(img,name);target.append(a);});if(!(data.sponsors||[]).length)target.innerHTML='<p class="loading-copy">Em breve, empresas parceiras estarão presentes nesta área. <a href="https://wa.me/5527996660570">Seja um parceiro.</a></p>';});
+      const sponsors=data.sponsors||[];
+      const makeCard=s=>{const link=document.createElement("a");link.className="sponsor-logo-card tier-"+s.tier;link.href=s.website_url||"#";if(s.website_url){link.target="_blank";link.rel="noopener";}const img=document.createElement("img");img.src=s.logo_url;img.alt=s.name;img.loading="lazy";const name=document.createElement("span");name.textContent=s.name;link.append(img,name);return link;};
+      const renderTier=(target,items,emptyText)=>{if(!target)return;target.textContent="";items.forEach(s=>target.append(makeCard(s)));if(!items.length&&emptyText){const p=document.createElement("p");p.className="loading-copy";p.textContent=emptyText;target.append(p);}};
+      renderTier($("#homeGoldSponsor"),sponsors.filter(s=>s.tier==="gold"||s.tier==="presenter"),"Em breve, conheça nosso patrocinador oficial.");
+      renderTier($("#homeSilverSponsors"),sponsors.filter(s=>s.tier==="silver"),"");
+      renderTier($("#homeBronzeSponsors"),sponsors.filter(s=>s.tier==="bronze"),"");
+      const directory=$("#partnersPageGrid");
+      if(directory){directory.textContent="";const groups=[["OURO · PATROCINADOR OFICIAL",sponsors.filter(s=>s.tier==="gold"||s.tier==="presenter")],["PRATA · PARCEIROS",sponsors.filter(s=>s.tier==="silver")],["BRONZE · APOIADORES",sponsors.filter(s=>s.tier==="bronze")]];
+        groups.forEach(([label,items])=>{if(!items.length)return;const section=document.createElement("section");section.className="partner-tier-section";const heading=document.createElement("h2");heading.textContent=label;const grid=document.createElement("div");grid.className="partners-page-grid";items.forEach(s=>grid.append(makeCard(s)));section.append(heading,grid);directory.append(section);});
+        if(!sponsors.length){const p=document.createElement("p");p.className="loading-copy";p.textContent="Em breve, empresas parceiras estarão presentes nesta área.";directory.append(p);}
+      }
     }catch(error){sponsorTargets.forEach(el=>el.textContent="Conheça nossos parceiros em breve.");console.warn(error);}
   }
 }
