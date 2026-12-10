@@ -96,7 +96,8 @@ Nenhuma dessas integrações será declarada concluída sem teste real server-si
 - Os valores contratuais são dados internos e não são expostos pela API pública.
 - A cota define a hierarquia visual; o contrato e o plano de mídia devem definir as entregas efetivamente prometidas.
 
-\n## Armazenamento de mídia R2 — Preview
+
+## Armazenamento de mídia R2 — Preview
 - Bucket de homologação: `conexao-fm-media-preview`.
 - Binding exclusivo do ambiente Preview: `MEDIA`.
 - Upload autenticado: `POST /api/admin/media/upload` (multipart: campos `file` e `scope`).
