@@ -20,3 +20,22 @@
 .content-form input[type=file]{padding:9px;background:#0b1c39;border:1px dashed #42648f;color:#d8e5f7}.upload-status{display:block;color:var(--muted);font-size:10px;font-weight:400;margin-top:5px}.upload-status.success{color:#8be6b2}.upload-status.error{color:#ff9b9b}
 
 .content-form .active-toggle{display:flex;align-items:center;gap:9px}.content-form .active-toggle input{width:auto;accent-color:var(--cyan)}
+
+.product-gallery-editor{display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid #294b78;border-radius:8px;background:#081a38}
+.product-gallery-heading{display:flex;flex-direction:column;gap:5px}
+.product-gallery-heading strong{font-size:13px;color:#f3f7ff}
+.product-gallery-heading small,.product-gallery-actions small{font-size:10px;color:#a9bdd9}
+.product-gallery-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.product-gallery-slot{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid #28476e;border-radius:7px;background:#0d2145;min-width:0}
+.product-gallery-slot-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.product-gallery-slot-top strong{font-size:11px;color:#fff}
+.product-cover-choice{display:flex;align-items:center;gap:5px;font-size:10px;color:#ffd34d;white-space:nowrap}
+.product-cover-choice input{accent-color:#ffc400}
+.product-gallery-preview{width:100%;height:130px;object-fit:contain;background:#06142d;border-radius:5px}
+.product-gallery-preview[hidden]{display:none}
+.product-gallery-slot-controls{display:flex;flex-direction:column;gap:8px}
+.product-gallery-slot-controls input[type=url],.product-gallery-slot-controls input[type=file]{width:100%;min-width:0;font-size:10px}
+.product-image-remove{align-self:flex-start;color:#ffb2b2!important;border-color:#7a3e54!important}
+.product-gallery-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#addProductImageButton:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:700px){.product-gallery-slots{grid-template-columns:1fr}.product-gallery-preview{height:180px}}
