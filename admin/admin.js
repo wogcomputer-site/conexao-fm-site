@@ -176,12 +176,13 @@ const productGalleryUploads = new Set();
 
 function syncProductGallery() {
   const form=$("#productForm");
-  productGallery=productGallery.filter(item=>item && typeof item.url==="string" && item.url.trim()).slice(0,5);
+  if(productGallery.length>5) productGallery=productGallery.slice(0,5);
   if(!productGallery.length) productCoverIndex=0;
   else if(productCoverIndex<0 || productCoverIndex>=productGallery.length) productCoverIndex=0;
-  form.elements.images_json.value=JSON.stringify(productGallery.map(item=>item.url));
+  const validImages=productGallery.map(item=>String(item?.url||"").trim()).filter(Boolean);
+  form.elements.images_json.value=JSON.stringify(validImages);
   form.elements.cover_index.value=String(productCoverIndex);
-  form.elements.image_url.value=productGallery[productCoverIndex]?.url || "";
+  form.elements.image_url.value=String(productGallery[productCoverIndex]?.url||"").trim() || validImages[0] || "";
 }
 function renderProductGallery() {
   const host=$("#productGallerySlots"); host.replaceChildren();
@@ -360,7 +361,9 @@ $("#productForm").addEventListener("submit",async event=>{
   if(!payload.slug)delete payload.slug;
   try{
     if(productGalleryUploads.size){message($("#productsMessage"),"Aguarde o envio das imagens ao R2…","info");await Promise.all([...productGalleryUploads]);}
-    payload.images=productGallery.map(item=>item.url.trim()).filter(Boolean);payload.image_url=payload.images[productCoverIndex]||"";
+    payload.images=productGallery.map(item=>String(item.url||"").trim()).filter(Boolean);
+    const selectedCover=String(productGallery[productCoverIndex]?.url||"").trim();
+    payload.image_url=selectedCover || payload.images[0] || "";
     const result=await api("/api/admin/products",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});
     message($("#productsMessage"),result.message|| (id?"Produto atualizado.":"Produto cadastrado."),"success");
     resetProductForm();await loadProducts();await loadOverview();
