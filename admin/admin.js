@@ -128,7 +128,7 @@ async function loadContent() {
   } catch(error){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent=error.message;row.append(cell);body.append(row);}
 }
 function resetSponsorForm(){const f=$("#sponsorForm");f.reset();f.elements.id.value="";f.elements.contract_value.value="0";f.elements.display_order.value="0";$("#sponsorFormWrap").hidden=true;}
-function fillSponsorForm(s){const f=$("#sponsorForm");f.elements.id.value=s.id;["name","logo_url","website_url","tier","status","starts_at","ends_at","display_order","contact_name","contact_email","contact_phone","description","contract_notes"].forEach(k=>f.elements[k].value=s[k]??"");f.elements.contract_value.value=(Number(s.contract_value_cents||0)/100).toFixed(2);f.elements.deliverables.value=(s.deliverables||[]).join("\\n");$("#sponsorFormWrap").hidden=false;f.elements.name.focus();}
+function fillSponsorForm(s){const f=$("#sponsorForm");f.elements.id.value=s.id;["name","logo_url","website_url","tier","status","starts_at","ends_at","display_order","contact_name","contact_email","contact_phone","description","contract_notes"].forEach(k=>f.elements[k].value=s[k]??"");f.elements.contract_value.value=(Number(s.contract_value_cents||0)/100).toFixed(2);f.elements.deliverables.value=(s.deliverables||[]).join("\n");$("#sponsorFormWrap").hidden=false;f.elements.name.focus();}
 async function loadSponsors(){
  const body=$("#sponsorsTableBody");body.textContent="";
  try{const data=await api("/api/admin/sponsors");cachedSponsors=data.sponsors||[];const tiers={gold:"Ouro",silver:"Prata",bronze:"Bronze",presenter:"Especial"},states={prospect:"Prospecção",active:"Ativo",paused:"Pausado",expired:"Vencido"};
@@ -215,7 +215,7 @@ $("#sponsorsTableBody").addEventListener("click",event=>{const b=event.target.cl
 $("#sponsorForm").addEventListener("submit",async event=>{
  event.preventDefault();const f=event.currentTarget,button=f.querySelector('button[type="submit"]');button.disabled=true;const d=new FormData(f),id=String(d.get("id")||"");
  const value=Math.round(Number(d.get("contract_value")||0)*100);
- const payload={name:d.get("name"),logo_url:d.get("logo_url"),website_url:d.get("website_url"),tier:d.get("tier"),status:d.get("status"),contract_value_cents:value,starts_at:d.get("starts_at"),ends_at:d.get("ends_at"),display_order:Number(d.get("display_order")||0),contact_name:d.get("contact_name"),contact_email:d.get("contact_email"),contact_phone:d.get("contact_phone"),description:d.get("description"),deliverables:String(d.get("deliverables")||"").split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean),contract_notes:d.get("contract_notes")};
+ const payload={name:d.get("name"),logo_url:d.get("logo_url"),website_url:d.get("website_url"),tier:d.get("tier"),status:d.get("status"),contract_value_cents:value,starts_at:d.get("starts_at"),ends_at:d.get("ends_at"),display_order:Number(d.get("display_order")||0),contact_name:d.get("contact_name"),contact_email:d.get("contact_email"),contact_phone:d.get("contact_phone"),description:d.get("description"),deliverables:String(d.get("deliverables")||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),contract_notes:d.get("contract_notes")};
  try{await api("/api/admin/sponsors",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});message($("#sponsorsMessage"),id?"Patrocinador atualizado.":"Patrocinador cadastrado.","success");resetSponsorForm();await loadSponsors();}
  catch(e){message($("#sponsorsMessage"),e.message,"error");}
  finally{button.disabled=false;}
