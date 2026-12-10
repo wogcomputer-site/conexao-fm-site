@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#06132f"><meta name="robots" content="noindex,nofollow">
 <title>Painel Administrativo | Rádio Conexão FM</title>
 <link rel="icon" href="../assets/radio-logo.webp" type="image/webp">
-<link rel="stylesheet" href="admin.css?v=1.1.1-gallery-1">
+<link rel="stylesheet" href="admin.css?v=1.1.1-gallery-2">
 </head>
 <body>
 <div class="shell">
@@ -108,7 +108,7 @@
               <label>Estoque disponível<input name="stock" type="number" min="0" step="1" value="0" required></label>
               <label>URL da imagem<input name="image_url" type="text" maxlength="1000" placeholder="https://… ou arquivo R2"></label>
               <label>Link de pagamento<input name="payment_url" type="url" maxlength="1000" placeholder="https://… (Mercado Pago, PagBank etc.)"><small>O cliente será direcionado para este endereço ao clicar em COMPRAR.</small></label>
-              <input type="hidden" name="images_json" value="[]"><label style="grid-column:1/-1">Galeria do produto — até 5 imagens<input name="gallery_files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple><small id="productUploadStatus">Selecione de 3 a 5 fotos. JPG, PNG, WebP ou GIF · até 12 MB por imagem. A primeira será a capa.</small><small id="productGalleryCurrent"></small></label>
+              <input type="hidden" name="images_json" value="[]"><input type="hidden" name="cover_index" value="0"><div class="product-gallery-editor" style="grid-column:1/-1"><div class="product-gallery-heading"><strong>Galeria do produto</strong><small>Até 5 imagens. Adicione, altere ou remova cada foto e escolha qual será a capa.</small></div><div id="productGallerySlots" class="product-gallery-slots"></div><div class="product-gallery-actions"><button id="addProductImageButton" class="btn btn-ghost" type="button">+ ADICIONAR IMAGEM</button><small id="productUploadStatus" class="message" role="status">Você pode cadastrar até cinco links de imagem ou enviar arquivos ao R2.</small></div></div>
               <label class="active-toggle"><input name="active" type="checkbox"> Produto ativo para exibição pública (somente com estoque disponível)</label>
               <label style="grid-column:1/-1">Descrição<textarea name="description" rows="4" maxlength="3000"></textarea></label>
               <div class="form-actions"><button class="btn btn-primary" type="submit">SALVAR PRODUTO</button><button id="cancelProductButton" class="btn btn-ghost" type="button">CANCELAR</button></div>
@@ -177,5 +177,5 @@
     <div id="globalMessage" class="global-message" role="status"></div>
   </main>
 </div>
-<script src="admin.js?v=1.1.1-gallery-1"></script>
+<script src="admin.js?v=1.1.1-gallery-2"></script>
 </body></html>
