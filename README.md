@@ -23,6 +23,9 @@ Expansão digital da Rádio Conexão FM: site institucional, player público, pa
 - /api/auth/login: autenticação administrativa.
 - /api/auth/logout: encerramento da sessão.
 - /api/auth/me: consulta da sessão atual.
+- /api/auth/change-password: alteração de senha com validação da senha atual e invalidação das demais sessões.
+- /api/admin/users: listagem e cadastro de usuários, restritos ao superadministrador.
+- /api/admin/users/:id: edição de perfil, permissões, ativação e redefinição de senha, restritas ao superadministrador.
 - /api/auth/bootstrap: criação única do primeiro superadministrador, protegida por BOOTSTRAP_SECRET.
 - /api/admin/overview: indicadores reais consultados no D1.
 - functions/_lib/: utilitários HTTP e autenticação.
@@ -40,7 +43,7 @@ A autenticação utiliza senha derivada com PBKDF2-SHA-256, cookie HttpOnly/Secu
 Não vincular o banco de homologação à Produção. Não aplicar migrations no banco de produção nesta etapa.
 
 ## Módulos planejados
-1. Usuários e permissões.
+1. Gestão de usuários e permissões: cadastro, edição, ativação/desativação e redefinição de senha, sem exclusão física.
 2. Central de Operações e auditoria.
 3. Programação e integração controlada com AzuraCast.
 4. Moderação de pedidos de música, oração e testemunhos.
