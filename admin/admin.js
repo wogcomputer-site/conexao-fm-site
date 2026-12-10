@@ -172,6 +172,7 @@ async function loadContent() {
 
 let productGallery = [];
 let productCoverIndex = 0;
+const productGalleryUploads = new Set();
 
 function syncProductGallery() {
   const form=$("#productForm");
@@ -200,8 +201,10 @@ function renderProductGallery() {
     file.addEventListener("change",async()=>{
       const selected=file.files?.[0];if(!selected)return;
       const status=$("#productUploadStatus");status.textContent="Enviando imagem "+(index+1)+" ao R2…";
-      try{const result=await uploadMedia(selected,"products");item.url=result.url;syncProductGallery();renderProductGallery();status.textContent="Imagem enviada ao R2. Você pode escolher outra capa ou remover a foto.";}
-      catch(error){status.textContent=error.message||"Falha no envio da imagem.";}
+      const task=(async()=>{try{const result=await uploadMedia(selected,"products");item.url=result.url;syncProductGallery();renderProductGallery();status.textContent="Imagem enviada ao R2. Você pode escolher outra capa ou remover a foto.";}
+      catch(error){status.textContent=error.message||"Falha no envio da imagem.";throw error;}})();
+      productGalleryUploads.add(task);
+      try{await task;}catch{}finally{productGalleryUploads.delete(task);}
     });
     const remove=document.createElement("button");remove.type="button";remove.className="btn btn-ghost product-image-remove";remove.textContent="EXCLUIR FOTO";
     remove.addEventListener("click",()=>{productGallery.splice(index,1);if(productCoverIndex===index)productCoverIndex=0;else if(productCoverIndex>index)productCoverIndex--;syncProductGallery();renderProductGallery();});
@@ -356,6 +359,7 @@ $("#productForm").addEventListener("submit",async event=>{
   const payload={name:data.get("name"),slug:data.get("slug"),category:data.get("category"),description:data.get("description"),price_cents:Math.round(Number(data.get("price")||0)*100),stock:Number(data.get("stock")||0),image_url:data.get("image_url"),payment_url:data.get("payment_url"),active:form.elements.active.checked};
   if(!payload.slug)delete payload.slug;
   try{
+    if(productGalleryUploads.size){message($("#productsMessage"),"Aguarde o envio das imagens ao R2…","info");await Promise.all([...productGalleryUploads]);}
     payload.images=productGallery.map(item=>item.url.trim()).filter(Boolean);payload.image_url=payload.images[productCoverIndex]||"";
     const result=await api("/api/admin/products",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});
     message($("#productsMessage"),result.message|| (id?"Produto atualizado.":"Produto cadastrado."),"success");
