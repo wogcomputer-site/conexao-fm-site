@@ -124,3 +124,50 @@ body{padding-bottom:0!important}
  .header-radio-copy small{font-size:6px;max-width:112px}
 }
 @media(max-width:380px){.header-radio-player{max-width:140px}.header-radio-copy small{max-width:90px}}
+
+
+/* v1.1.1 — acesso restrito ao painel administrativo */
+.site-header nav .admin-access{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  margin-left:2px;
+  padding:7px 9px;
+  border:1px solid rgba(255,196,0,.42);
+  border-radius:6px;
+  color:#ffc400;
+  background:rgba(255,196,0,.07);
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.site-header nav .admin-access:hover{
+  color:#ffda55;
+  background:rgba(255,196,0,.15);
+  border-color:#ffc400;
+  transform:translateY(-1px);
+}
+.admin-access svg{
+  display:block;
+  width:19px;
+  height:19px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.admin-access-label{
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:.65px;
+  white-space:nowrap;
+}
+@media(max-width:700px){
+  .site-header nav .admin-access{
+    align-self:flex-start;
+    margin:10px 0 0;
+    padding:9px 11px;
+  }
+  .admin-access svg{width:20px;height:20px}
+  .admin-access-label{font-size:9px}
+}
