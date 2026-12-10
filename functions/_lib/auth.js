@@ -1,37 +1,56 @@
-import { pbkdf2 } from "node:crypto";
 import { readCookie, sha256 } from "./http.js";
 const COOKIE = "rcfm_session";
 const SESSION_SECONDS = 60 * 60 * 8;
-const PASSWORD_ITERATIONS = 210000;
-const PASSWORD_KEY_LENGTH = 32;
+const PASSWORD_SCHEME = "pbkdf2-chain-v1";
+const PASSWORD_ITERATIONS_PER_STAGE = 100000;
+const PASSWORD_STAGES = 3;
+const PASSWORD_KEY_LENGTH = 256;
 
-function derivePassword(password, salt, iterations) {
-  return new Promise((resolve, reject) => {
-    pbkdf2(password, salt, iterations, PASSWORD_KEY_LENGTH, "sha256", (error, derivedKey) => {
-      if (error) reject(error);
-      else resolve(derivedKey);
-    });
-  });
+async function pbkdf2Stage(passwordBytes, salt, stage) {
+  const material = await crypto.subtle.importKey("raw", passwordBytes, "PBKDF2", false, ["deriveBits"]);
+  const stageSalt = new Uint8Array(salt.length + 1);
+  stageSalt.set(salt);
+  stageSalt[stageSalt.length - 1] = stage;
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: stageSalt, iterations: PASSWORD_ITERATIONS_PER_STAGE },
+    material,
+    PASSWORD_KEY_LENGTH
+  );
+  return new Uint8Array(bits);
+}
+
+function toHex(bytes) {
+  return [...bytes].map(value => value.toString(16).padStart(2, "0")).join("");
+}
+
+function fromHex(hex) {
+  return new Uint8Array(hex.match(/.{2}/g).map(value => parseInt(value, 16)));
+}
+
+async function derivePassword(password, salt) {
+  let value = new TextEncoder().encode(password);
+  for (let stage = 1; stage <= PASSWORD_STAGES; stage++) {
+    value = await pbkdf2Stage(value, salt, stage);
+  }
+  return value;
 }
 
 export async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  const derived = await derivePassword(password, salt, PASSWORD_ITERATIONS);
-  const hex = bytes => [...bytes].map(v => v.toString(16).padStart(2, "0")).join("");
-  return "pbkdf2$" + PASSWORD_ITERATIONS + "$" + hex(salt) + "$" + derived.toString("hex");
+  const derived = await derivePassword(password, salt);
+  return PASSWORD_SCHEME + "$" + PASSWORD_ITERATIONS_PER_STAGE * PASSWORD_STAGES + "$" + toHex(salt) + "$" + toHex(derived);
 }
 
 export async function verifyPassword(password, stored) {
-  const [kind, roundsText, saltHex, expected] = String(stored || "").split("$");
-  if (kind !== "pbkdf2" || !saltHex || !expected || !/^[a-f0-9]{32}$/.test(saltHex) || !/^[a-f0-9]{64}$/.test(expected)) return false;
-  const rounds = Number(roundsText);
-  if (!Number.isInteger(rounds) || rounds < 100000 || rounds > 500000) return false;
-  const salt = new Uint8Array(saltHex.match(/.{2}/g).map(v => parseInt(v, 16)));
-  const derived = await derivePassword(password, salt, rounds);
-  const actual = derived.toString("hex");
-  let diff = actual.length ^ expected.length;
-  for (let i = 0; i < Math.max(actual.length, expected.length); i++) diff |= (actual.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
-  return diff === 0;
+  const [scheme, roundsText, saltHex, expectedHex] = String(stored || "").split("$");
+  if (scheme !== PASSWORD_SCHEME || !saltHex || !expectedHex || !/^[a-f0-9]{32}$/.test(saltHex) || !/^[a-f0-9]{64}$/.test(expectedHex)) return false;
+  if (Number(roundsText) !== PASSWORD_ITERATIONS_PER_STAGE * PASSWORD_STAGES) return false;
+  const actual = toHex(await derivePassword(password, fromHex(saltHex)));
+  let difference = actual.length ^ expectedHex.length;
+  for (let index = 0; index < Math.max(actual.length, expectedHex.length); index++) {
+    difference |= (actual.charCodeAt(index) || 0) ^ (expectedHex.charCodeAt(index) || 0);
+  }
+  return difference === 0;
 }
 
 export async function createSession(env, userId, request) {
