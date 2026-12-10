@@ -55,14 +55,14 @@ function showApp(user) {
 async function refreshBootstrapStatus() {
   try {
     const status = await api("/api/auth/bootstrap");
-    bootstrapButton.hidden = !status.can_setup && status.reason !== "secret_missing";
+    bootstrapButton.hidden = !status.can_setup;
     if (status.reason === "secret_missing") {
-      bootstrapButton.hidden = false; bootstrapButton.disabled = true;
+      bootstrapButton.hidden = true; bootstrapButton.disabled = true;
       bootstrapButton.title = "BOOTSTRAP_SECRET não está configurada neste ambiente.";
       message(loginMessage, "Primeiro acesso protegido: a chave temporária não está configurada.", "error");
     } else {
       bootstrapButton.disabled = false; bootstrapButton.title = "";
-      if (status.reason === "already_configured") message(loginMessage, "O primeiro acesso já foi concluído. Entre com suas credenciais.");
+      if (status.reason === "already_configured") { bootstrapButton.hidden = true; message(loginMessage, "O primeiro acesso já foi concluído. Entre com suas credenciais."); }
     }
   } catch (error) {
     bootstrapButton.hidden = true;
