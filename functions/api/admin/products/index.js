@@ -75,7 +75,7 @@ export async function onRequestPatch({ request, env }) {
   try { images = body.images === undefined ? JSON.parse(old.images_json || "[]") : (Array.isArray(body.images) ? body.images.slice(0, 5).map(value => clean(value, 1000)) : []); } catch { images = []; }
   const requestedActive = body.active === undefined ? old.active === 1 : (body.active === true || body.active === 1);
   if (name.length < 2 || !slug || category.length < 2 || !Number.isSafeInteger(price) || price < 0 ||
-      !Number.isSafeInteger(stock) || stock < 0 || !validImage(image) || !validPaymentUrl(payment) || images.some(value => !validImage(value))) {
+      !Number.isSafeInteger(stock) || stock < 0 || !validImage(image) || !validPaymentUrl(payment) || (images.length > 0 && images.length < 3) || images.some(value => !validImage(value))) {
     return json({ ok: false, error: "Dados inválidos. Confira nome, categoria, preço, estoque e imagem." }, 400);
   }
   const active = requestedActive && stock > 0 ? 1 : 0;
