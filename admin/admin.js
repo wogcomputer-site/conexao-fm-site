@@ -39,9 +39,16 @@ function showApp(user) {
   currentUser = user;
   loginView.hidden = true;
   appView.hidden = false;
-  sideNav.hidden = false;
+  sideNav.hidden = !!user.must_change_password;
   userArea.hidden = false;
   $("#userName").textContent = user.name + " · " + user.role;
+  $("#forcePasswordView").hidden = !user.must_change_password;
+  if (user.must_change_password) {
+    $("#overviewView").hidden = true;
+    $("#moduleView").hidden = true;
+    $("#usersView").hidden = true;
+    return;
+  }
   sideNav.querySelectorAll("[data-view]").forEach(item => {
     const view = item.dataset.view;
     const allowed = user.role === "superadmin" || (view !== "users" && Array.isArray(user.permissions) && user.permissions.includes(view));
@@ -164,8 +171,34 @@ loginForm.addEventListener("submit", async event => {
     data.email = String(data.email || "").trim().toLowerCase();
     await api("/api/auth/login", { method: "POST", body: JSON.stringify(data) });
     loginForm.reset();
+    await $("#forcePasswordForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  const currentPassword = form.elements.currentPassword.value;
+  const newPassword = form.elements.newPassword.value;
+  const confirmPassword = form.elements.confirmPassword.value;
+  if (newPassword !== confirmPassword) {
+    message($("#passwordChangeMessage"), "A confirmação não corresponde à nova senha.", "error");
+    return;
+  }
+  button.disabled = true;
+  try {
+    const result = await api("/api/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify({ currentPassword, newPassword })
+    });
+    message($("#passwordChangeMessage"), result.message, "success");
+    form.reset();
     await checkSession();
   } catch (error) {
+    message($("#passwordChangeMessage"), error.message, "error");
+  } finally {
+    button.disabled = false;
+  }
+});
+
+checkSession();  } catch (error) {
     message(loginMessage, error.message, "error");
   } finally {
     button.disabled = false;
