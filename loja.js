@@ -120,28 +120,35 @@ function productCard(product) {
 
 let storeLoadInProgress=false;
 async function loadStoreProducts() {
-  if(storeLoadInProgress)return;
+  const grid=document.querySelector("#storeProducts");
+  const notice=document.querySelector("#storeNotice");
+  if(!grid || storeLoadInProgress) return;
   storeLoadInProgress=true;
-  const grid = document.querySelector("#storeProducts");
-  const notice = document.querySelector("#storeNotice");
-  if (!grid) return;
+  const controller=new AbortController();
+  const timeout=window.setTimeout(()=>controller.abort(),10000);
   try {
-    const response = await fetch("/api/products", { headers: { Accept: "application/json" }, cache: "no-store" });
-    const data = await response.json();
-    if (!response.ok || !data.ok) throw new Error(data.error || "Não foi possível carregar o catálogo.");
-    grid.replaceChildren();
-    (data.products || []).forEach(product => grid.append(productCard(product)));
-    if (!(data.products || []).length) {
-      notice.hidden = false;
-      notice.querySelector("span").textContent = "Novos produtos oficiais serão disponibilizados em breve.";
+    const response=await fetch("/api/products",{headers:{Accept:"application/json"},cache:"no-store",signal:controller.signal});
+    const data=await response.json();
+    if(!response.ok || !data.ok || !Array.isArray(data.products)) throw new Error(data.error || "Não foi possível carregar o catálogo.");
+    const fragment=document.createDocumentFragment();
+    data.products.forEach(product=>fragment.append(productCard(product)));
+    grid.replaceChildren(fragment);
+    if(!data.products.length){
+      notice.hidden=false;
+      notice.querySelector("strong").textContent="Loja em implantação";
+      notice.querySelector("span").textContent="Novos produtos oficiais serão disponibilizados em breve.";
     } else {
-      notice.hidden = true;
+      notice.hidden=true;
     }
-  } catch (error) {
-    notice.hidden = false;
-    notice.querySelector("strong").textContent = "Catálogo temporariamente indisponível";
-    notice.querySelector("span").textContent = error.message || "Tente novamente mais tarde.";
+  } catch(error) {
+    grid.replaceChildren();
+    notice.hidden=false;
+    notice.querySelector("strong").textContent="Não foi possível carregar a loja";
+    notice.querySelector("span").textContent=error.name==="AbortError"
+      ?"A conexão demorou mais que o esperado. Estamos tentando novamente."
+      :(error.message || "Verifique sua conexão e tente novamente.");
   } finally {
+    window.clearTimeout(timeout);
     storeLoadInProgress=false;
   }
 }
@@ -149,4 +156,4 @@ async function loadStoreProducts() {
 loadStoreProducts();
 window.addEventListener("pageshow",loadStoreProducts);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadStoreProducts();});
-window.setInterval(()=>{if(!document.hidden)loadStoreProducts();},12000);
+window.setInterval(()=>{if(!document.hidden)loadStoreProducts();},8000);
