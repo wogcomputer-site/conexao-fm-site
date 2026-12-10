@@ -31,7 +31,7 @@ function showApp(user) {
   $("#forcePasswordView").hidden = !mustChange;
   sideNav.hidden = mustChange;
   if (mustChange) {
-    $("#overviewView").hidden = true; $("#moduleView").hidden = true; $("#usersView").hidden = true; $("#requestsView").hidden = true;
+    $("#overviewView").hidden = true; $("#moduleView").hidden = true; $("#usersView").hidden = true; $("#requestsView").hidden = true; $("#contentView").hidden = true;
     return;
   }
   sideNav.querySelectorAll("[data-view]").forEach(item => {
@@ -41,7 +41,7 @@ function showApp(user) {
     item.classList.remove("active");
   });
   const canSeeDashboard = user.role === "superadmin" || (Array.isArray(user.permissions) && user.permissions.includes("dashboard"));
-  $("#overviewView").hidden = !canSeeDashboard; $("#moduleView").hidden = true; $("#usersView").hidden = true; $("#requestsView").hidden = true;
+  $("#overviewView").hidden = !canSeeDashboard; $("#moduleView").hidden = true; $("#usersView").hidden = true; $("#requestsView").hidden = true; $("#contentView").hidden = true;
   if (canSeeDashboard) {
     const button = sideNav.querySelector('[data-view="overview"]');
     button?.classList.add("active");
@@ -104,6 +104,28 @@ async function loadRequests() {
     if (!(data.requests || []).length) {const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=7;cell.textContent="Nenhuma solicitação encontrada.";row.append(cell);body.append(row);}
   } catch(error) { const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=7;cell.textContent=error.message;row.append(cell);body.append(row); }
 }
+let cachedPosts = [];
+function resetContentForm() { const form=$("#contentForm"); form.reset(); form.elements.id.value=""; $("#contentFormWrap").hidden=true; }
+function fillContentForm(post) {
+  const form=$("#contentForm"); form.elements.id.value=post.id||"";
+  ["title","slug","content_type","status","summary","body","cover_url","media_url"].forEach(key=>{form.elements[key].value=post[key]||"";});
+  form.elements.scheduled_at.value=post.scheduled_at ? String(post.scheduled_at).replace(" ","T").slice(0,16) : "";
+  $("#contentFormWrap").hidden=false; form.elements.title.focus();
+}
+async function loadContent() {
+  const body=$("#contentTableBody"); body.textContent="";
+  try {
+    const data=await api("/api/admin/content"); cachedPosts=data.posts||[];
+    const types={news:"Notícia",podcast:"Podcast",video:"Vídeo",event:"Evento",community:"Comunidade"};
+    const statuses={draft:"Rascunho",scheduled:"Agendado",published:"Publicado",archived:"Arquivado"};
+    cachedPosts.forEach(post=>{
+      const row=document.createElement("tr");
+      [post.title,types[post.content_type]||post.content_type,statuses[post.status]||post.status,new Date(String(post.updated_at||post.created_at).replace(" ","T")+"Z").toLocaleString("pt-BR")].forEach(value=>{const cell=document.createElement("td");cell.textContent=value;row.append(cell);});
+      const cell=document.createElement("td"),edit=document.createElement("button");edit.type="button";edit.className="btn btn-ghost content-edit";edit.dataset.id=post.id;edit.textContent="EDITAR";cell.append(edit);row.append(cell);body.append(row);
+    });
+    if(!cachedPosts.length){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent="Nenhum conteúdo cadastrado.";row.append(cell);body.append(row);}
+  } catch(error){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent=error.message;row.append(cell);body.append(row);}
+}
 async function loadUsers() {
   const body = $("#usersTableBody"); body.textContent = "";
   try {
@@ -165,16 +187,29 @@ sideNav.addEventListener("click", event => {
   const button = event.target.closest("[data-view]"); if (!button || button.hidden) return;
   sideNav.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item === button));
   const view = button.dataset.view;
-  $("#usersView").hidden = view !== "users"; $("#requestsView").hidden = view !== "requests"; $("#overviewView").hidden = view !== "overview";
-  $("#moduleView").hidden = view === "overview" || view === "users" || view === "requests";
+  $("#usersView").hidden = view !== "users"; $("#requestsView").hidden = view !== "requests"; $("#contentView").hidden = view !== "content"; $("#overviewView").hidden = view !== "overview";
+  $("#moduleView").hidden = view === "overview" || view === "users" || view === "requests" || view === "content";
   if (view === "users") { $("#pageTitle").textContent = "Usuários e permissões"; loadUsers(); return; }
   if (view === "requests") { $("#pageTitle").textContent = "Participações"; loadRequests(); return; }
+  if (view === "content") { $("#pageTitle").textContent = "Conteúdo editorial"; loadContent(); return; }
   const names = {requests:"Participações",content:"Conteúdo editorial",products:"Produtos",sponsors:"Patrocinadores"};
   $("#pageTitle").textContent = names[view] || "Central de Operações";
   $("#moduleTitle").textContent = names[view] || "";
   $("#moduleMessage").textContent = "O módulo será habilitado após a conclusão e validação dos endpoints correspondentes. Nenhum dado demonstrativo é exibido.";
 });
 $("#requestStatusFilter").addEventListener("change", loadRequests);
+$("#newContentButton").addEventListener("click",()=>{resetContentForm();$("#contentFormWrap").hidden=false;$("#contentForm").elements.title.focus();});
+$("#cancelContentButton").addEventListener("click",resetContentForm);
+$("#contentTableBody").addEventListener("click",event=>{const button=event.target.closest(".content-edit");if(!button)return;const post=cachedPosts.find(item=>item.id===button.dataset.id);if(post)fillContentForm(post);});
+$("#contentForm").addEventListener("submit",async event=>{
+  event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');button.disabled=true;
+  const data=new FormData(form),id=String(data.get("id")||"");
+  const payload={title:data.get("title"),slug:data.get("slug"),content_type:data.get("content_type"),status:data.get("status"),summary:data.get("summary"),body:data.get("body"),cover_url:data.get("cover_url"),media_url:data.get("media_url"),scheduled_at:data.get("scheduled_at")};
+  if(!payload.slug)delete payload.slug;
+  try{await api(id?"/api/admin/content":"/api/admin/content",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});message($("#contentMessage"),id?"Conteúdo atualizado.":"Conteúdo cadastrado.","success");resetContentForm();await loadContent();}
+  catch(error){message($("#contentMessage"),error.message,"error");}
+  finally{button.disabled=false;}
+});
 $("#newUserButton").addEventListener("click", () => {
   resetUserForm(); $("#userForm").elements.password.required = true;
   $("#userFormWrap").hidden = false; $("#userForm").elements.name.focus();
