@@ -13,6 +13,7 @@ async function api(path, options = {}) {
 }
 function showLogin() {
   loginView.hidden = false; appView.hidden = true; sideNav.hidden = true; userArea.hidden = true;
+  loginForm.hidden = false; bootstrapForm.hidden = true;
 }
 function showApp(user) {
   loginView.hidden = true; appView.hidden = false; sideNav.hidden = false; userArea.hidden = false;
@@ -53,6 +54,8 @@ bootstrapForm.addEventListener("submit", async event => {
   } catch (error) { message($("#bootstrapMessage"), error.message, "error"); }
   finally { button.disabled = false; }
 });
+$("#showBootstrapButton").addEventListener("click", () => { loginForm.hidden = true; bootstrapForm.hidden = false; });
+$("#backToLoginButton").addEventListener("click", () => { bootstrapForm.hidden = true; loginForm.hidden = false; });
 $("#logoutButton").addEventListener("click", async () => {
   try { await api("/api/auth/logout", { method: "POST" }); } finally { showLogin(); }
 });
