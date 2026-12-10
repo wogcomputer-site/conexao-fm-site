@@ -7,7 +7,7 @@ export async function onRequestGet({ env }) {
     const tables = (result.results || []).map(row => row.name);
     const required = ["admin_users","admin_sessions","login_attempts","participation_requests","editorial_posts","products","sponsors","audit_logs"];
     const missing = required.filter(name => !tables.includes(name));
-    return json({ ok: missing.length === 0, database: "connected", schema: missing.length === 0 ? "ready" : "migration_pending", tables, missing });
+    return json({ ok: missing.length === 0, database: "connected", schema: missing.length === 0 ? "ready" : "migration_pending", media_storage: env.MEDIA ? "bound" : "unbound", tables, missing });
   } catch {
     return json({ ok: false, database: "error", error: "Não foi possível consultar o banco D1." }, 503);
   }
