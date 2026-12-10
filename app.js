@@ -70,7 +70,45 @@ if (menuToggle && nav) {
   }));
 }
 
+function escapeHTML(value) { return String(value||"").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char])); }
+function dateLabel(value) { if(!value)return ""; const d=new Date(String(value).replace(" ","T")+"Z"); return Number.isNaN(d.getTime())?"":d.toLocaleDateString("pt-BR"); }
+async function loadPublicContent() {
+  const homeGrid=$("#homeNewsGrid"), newsGrid=$("#newsPageGrid"), detail=$("#newsDetail");
+  if(homeGrid||newsGrid||detail){
+    try{
+      const params=new URLSearchParams(location.search);
+      const slug=params.get("slug");
+      const url=slug?"/api/content?slug="+encodeURIComponent(slug):"/api/content";
+      const response=await fetch(url,{cache:"no-store"}), data=await response.json();
+      if(!response.ok)throw new Error(data.error||"Não foi possível carregar as publicações.");
+      if(detail&&data.post){
+        const post=data.post;document.title=post.title+" | Rádio Conexão FM";
+        $("#newsDetailTitle").textContent=post.title;
+        $("#newsDetailSummary").textContent=post.summary||"";
+        $("#newsDetailDate").textContent=dateLabel(post.published_at);
+        const image=$("#newsDetailCover");
+        if(post.cover_url){image.src=post.cover_url;image.alt=post.title;image.hidden=false;}
+        const body=$("#newsDetailBody");body.textContent="";
+        String(post.body||"").split(/\r?\n/).filter(Boolean).forEach(paragraph=>{const p=document.createElement("p");p.textContent=paragraph;body.append(p);});
+        const media=$("#newsDetailMedia");
+        if(post.media_url){const link=document.createElement("a");link.href=post.media_url;link.target="_blank";link.rel="noopener";link.className="btn btn-primary";link.textContent=post.content_type==="podcast"?"OUVIR CONTEÚDO ↗":"ASSISTIR CONTEÚDO ↗";media.append(link);}
+      } else {
+        const posts=data.posts||[];
+        const render=(target,items)=>{if(!target)return;target.textContent="";items.forEach(post=>{const card=document.createElement("article");card.className="news-card";const link=document.createElement("a");link.href="noticia.html?slug="+encodeURIComponent(post.slug);if(post.cover_url){const img=document.createElement("img");img.src=post.cover_url;img.alt="";img.loading="lazy";link.append(img);}else{const cover=document.createElement("div");cover.className="news-card-placeholder";cover.textContent="CONEXÃO FM";link.append(cover);}const content=document.createElement("div");content.className="news-card-content";const type=document.createElement("span");type.className="news-type";type.textContent=({news:"NOTÍCIA",podcast:"PODCAST",video:"VÍDEO",event:"EVENTO",community:"COMUNIDADE"})[post.content_type]||"PUBLICAÇÃO";const title=document.createElement("h3");title.textContent=post.title;const summary=document.createElement("p");summary.textContent=post.summary||"";const date=document.createElement("small");date.textContent=dateLabel(post.published_at);content.append(type,title,summary,date);link.append(content);card.append(link);target.append(card);});if(!items.length)target.innerHTML='<p class="loading-copy">Novidades em breve. Continue conectado à Rádio Conexão FM!</p>';};
+        render(homeGrid,posts.slice(0,3));render(newsGrid,posts);
+      }
+    }catch(error){[homeGrid,newsGrid,detail].filter(Boolean).forEach(el=>{el.textContent="Não foi possível carregar o conteúdo neste momento.";});console.warn(error);}
+  }
+  const sponsorTargets=[$("#homeSponsorStrip"),$("#partnersPageGrid")].filter(Boolean);
+  if(sponsorTargets.length){
+    try{
+      const response=await fetch("/api/sponsors",{cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.error||"Falha ao carregar parceiros.");
+      sponsorTargets.forEach(target=>{target.textContent="";(data.sponsors||[]).forEach(s=>{const a=document.createElement("a");a.className="sponsor-logo-card tier-"+s.tier;a.href=s.website_url||"#";if(s.website_url){a.target="_blank";a.rel="noopener";}const img=document.createElement("img");img.src=s.logo_url;img.alt=s.name;img.loading="lazy";const name=document.createElement("span");name.textContent=s.name;a.append(img,name);target.append(a);});if(!(data.sponsors||[]).length)target.innerHTML='<p class="loading-copy">Em breve, empresas parceiras estarão presentes nesta área. <a href="https://wa.me/5527996660570">Seja um parceiro.</a></p>';});
+    }catch(error){sponsorTargets.forEach(el=>el.textContent="Conheça nossos parceiros em breve.");console.warn(error);}
+  }
+}
 function initializePageContent() {
+  loadPublicContent();
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
   const form = $("#requestForm");
