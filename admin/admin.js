@@ -194,7 +194,7 @@ function renderProductGallery() {
     coverLabel.append(radio,document.createTextNode(" Usar como capa"));
     top.append(label,coverLabel);
     const controls=document.createElement("div");controls.className="product-gallery-slot-controls";
-    const url=document.createElement("input");url.type="url";url.placeholder="https://… ou URL de mídia R2";url.value=item.url;url.maxLength=1000;url.setAttribute("aria-label","Link da imagem "+(index+1));
+    const url=document.createElement("input");url.type="text";url.inputMode="url";url.placeholder="https://… ou /api/media?key=…";url.value=item.url;url.maxLength=1000;url.setAttribute("aria-label","Link da imagem "+(index+1));
     url.addEventListener("change",()=>{item.url=url.value.trim();syncProductGallery();renderProductGallery();});
     const file=document.createElement("input");file.type="file";file.accept="image/jpeg,image/png,image/webp,image/gif";file.setAttribute("aria-label","Enviar imagem "+(index+1)+" ao R2");
     file.addEventListener("change",async()=>{
