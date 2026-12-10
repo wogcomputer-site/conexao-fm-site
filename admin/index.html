@@ -72,6 +72,28 @@
           <div class="table-wrap"><table class="users-table"><thead><tr><th>Data</th><th>Tipo</th><th>Nome</th><th>Cidade</th><th>Mensagem</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="requestsTableBody"><tr><td colspan="7">Carregando solicitações…</td></tr></tbody></table></div>
         </div>
       </section>
+      <section id="contentView" class="view" hidden>
+        <div class="panel user-panel">
+          <div class="user-panel-head"><div><span class="eyebrow">COMUNICAÇÃO DA RÁDIO</span><h2>Conteúdo editorial</h2><p>Crie notícias, podcasts, vídeos, eventos e publicações da comunidade.</p></div><button id="newContentButton" class="btn btn-primary" type="button">NOVO CONTEÚDO</button></div>
+          <p id="contentMessage" class="message" role="status"></p>
+          <div class="content-form-wrap" id="contentFormWrap" hidden>
+            <form id="contentForm" class="content-form">
+              <input type="hidden" name="id">
+              <label>Título<input name="title" required maxlength="180"></label>
+              <label>Endereço (slug)<input name="slug" maxlength="120" placeholder="gerado a partir do título"></label>
+              <label>Tipo<select name="content_type"><option value="news">Notícia</option><option value="podcast">Podcast</option><option value="video">Vídeo</option><option value="event">Evento</option><option value="community">Comunidade</option></select></label>
+              <label>Situação<select name="status"><option value="draft">Rascunho</option><option value="published">Publicado</option><option value="scheduled">Agendado</option><option value="archived">Arquivado</option></select></label>
+              <label>Resumo<textarea name="summary" rows="2" maxlength="320"></textarea></label>
+              <label>Conteúdo<textarea name="body" rows="7" maxlength="30000"></textarea></label>
+              <label>URL da imagem de capa<input name="cover_url" type="url" maxlength="1000" placeholder="https://…"></label>
+              <label>URL do vídeo/áudio<input name="media_url" type="url" maxlength="1000" placeholder="https://…"></label>
+              <label>Data e hora da publicação<input name="scheduled_at" type="datetime-local"></label>
+              <div class="form-actions"><button class="btn btn-primary" type="submit">SALVAR CONTEÚDO</button><button id="cancelContentButton" class="btn btn-ghost" type="button">CANCELAR</button></div>
+            </form>
+          </div>
+          <div class="table-wrap"><table class="users-table"><thead><tr><th>Título</th><th>Tipo</th><th>Situação</th><th>Atualizado</th><th>Ações</th></tr></thead><tbody id="contentTableBody"><tr><td colspan="5">Carregando conteúdos…</td></tr></tbody></table></div>
+        </div>
+      </section>
       <section id="usersView" class="view" hidden>
         <div class="panel user-panel">
           <div class="user-panel-head"><div><span class="eyebrow">ACESSO E SEGURANÇA</span><h2>Usuários e permissões</h2><p>Cadastre a equipe e limite o acesso conforme as responsabilidades.</p></div><button id="newUserButton" class="btn btn-primary" type="button">NOVO USUÁRIO</button></div>
