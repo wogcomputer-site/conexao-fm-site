@@ -4,7 +4,7 @@ function productImages(product) {
   let images=[];
   try { images=JSON.parse(product.images_json || "[]"); } catch {}
   if(!Array.isArray(images)) images=[];
-  const all=[...images,product.image_url].filter(value=>typeof value==="string" && value.trim());
+  const all=[product.image_url,...images].filter(value=>typeof value==="string" && value.trim());
   return [...new Set(all)].slice(0,5);
 }
 
@@ -118,12 +118,15 @@ function productCard(product) {
   return card;
 }
 
+let storeLoadInProgress=false;
 async function loadStoreProducts() {
+  if(storeLoadInProgress)return;
+  storeLoadInProgress=true;
   const grid = document.querySelector("#storeProducts");
   const notice = document.querySelector("#storeNotice");
   if (!grid) return;
   try {
-    const response = await fetch("/api/products", { headers: { Accept: "application/json" } });
+    const response = await fetch("/api/products", { headers: { Accept: "application/json" }, cache: "no-store" });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || "Não foi possível carregar o catálogo.");
     grid.replaceChildren();
@@ -138,7 +141,12 @@ async function loadStoreProducts() {
     notice.hidden = false;
     notice.querySelector("strong").textContent = "Catálogo temporariamente indisponível";
     notice.querySelector("span").textContent = error.message || "Tente novamente mais tarde.";
+  } finally {
+    storeLoadInProgress=false;
   }
 }
 
 loadStoreProducts();
+window.addEventListener("pageshow",loadStoreProducts);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadStoreProducts();});
+window.setInterval(()=>{if(!document.hidden)loadStoreProducts();},12000);
