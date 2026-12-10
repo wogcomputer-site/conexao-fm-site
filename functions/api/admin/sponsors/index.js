@@ -2,7 +2,7 @@ import { json, sameOrigin } from "../../../_lib/http.js";
 import { requirePermission } from "../../../_lib/admin.js";
 const TIERS=["gold","silver","bronze","presenter"];
 const STATUSES=["prospect","active","paused","expired"];
-const clean=(value,max=500)=>String(value??"").trim().slice(0,max);
+const clean=(value,max=500)=>String(value??"").trim().slice(0,max);\nconst validLogo=value=>/^https:\\/\\//i.test(value)||/^\\/api\\/media\\?key=\\d{4}\\/\\d{2}\\/[0-9a-f-]{36}\\.(jpg|png|webp|gif)$/i.test(value);
 const cents=value=>{const n=Number(value);return Number.isSafeInteger(n)&&n>=0?n:null;};
 function safe(row){let deliverables=[];try{deliverables=JSON.parse(row.deliverables_json||"[]");}catch{}return {...row,deliverables,active:row.active===1};}
 export async function onRequestGet({request,env}){
