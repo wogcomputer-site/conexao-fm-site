@@ -116,3 +116,12 @@ Nenhuma dessas integrações será declarada concluída sem teste real server-si
 - Produtos sem estoque não podem ficar ativos. A ativação solicitada pelo administrador é gravada somente quando `stock > 0`.
 - Cadastro e edição registram eventos em `audit_logs`.
 - Esta etapa habilita cadastro e gestão administrativa do catálogo; carrinho, checkout, pagamentos e publicação comercial completa da Loja permanecem fora deste escopo.
+
+## Link externo de pagamento por produto — Preview
+- A migration `0003_product_payment_url.sql` adiciona `products.payment_url`; aplicar exclusivamente no D1 do ambiente Preview antes de testar o cadastro.
+- O painel administrativo permite cadastrar e editar um endereço HTTPS de pagamento por produto.
+- A Loja pública consulta `GET /api/products` e mostra produtos ativos, além de itens sem estoque para comunicar indisponibilidade.
+- Estoque maior ou igual a 1: o botão COMPRAR abre o link HTTPS cadastrado em nova aba.
+- Estoque igual a 0: o botão COMPRAR informa que o produto está indisponível e não abre link de pagamento.
+- Produto com estoque, mas sem link de pagamento cadastrado: o cliente recebe aviso de que a compra ainda não foi configurada.
+- O fluxo usa link externo de pagamento; não cria pedido, reserva estoque nem confirma pagamento no D1.
