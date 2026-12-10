@@ -10,3 +10,5 @@
 @media(max-width:800px){.permission-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.user-form{grid-template-columns:1fr}.user-panel-head{align-items:flex-start;flex-direction:column}}
 
 .password-change-card{margin:30px auto;max-width:460px}.password-change-form{display:grid;gap:14px}.password-change-form label{display:grid;gap:7px;color:#d8e5f7;font-size:11px;font-weight:700}.password-change-form input{width:100%;padding:13px;border:1px solid #294a74;border-radius:6px;background:#06142d;color:white}.password-change-form small{color:var(--muted);font-size:10px;font-weight:400}
+
+#requestStatusFilter,.users-table select,.users-table input{background:#06142d;color:#e7f0ff;border:1px solid #294a74;border-radius:5px;padding:9px;max-width:190px}.users-table td{vertical-align:top}.users-table td:nth-child(5){min-width:180px;max-width:300px;white-space:normal}.users-table td:last-child{min-width:260px}.users-table td:last-child input{display:block;width:100%;margin:6px 0}.users-table td:last-child select{display:block;width:100%;margin-bottom:6px}
