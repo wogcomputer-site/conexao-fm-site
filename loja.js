@@ -153,7 +153,10 @@ async function loadStoreProducts() {
   }
 }
 
-loadStoreProducts();
-window.addEventListener("pageshow",loadStoreProducts);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadStoreProducts();});
-window.setInterval(()=>{if(!document.hidden)loadStoreProducts();},8000);
+window.initStorePage = function initStorePage() {
+  const grid=document.querySelector("#storeProducts");
+  if(!grid || grid.dataset.storeInitialized==="true") return;
+  grid.dataset.storeInitialized="true";
+  loadStoreProducts();
+  window.setInterval(()=>{if(document.visibilityState==="visible" && document.querySelector("#storeProducts")===grid)loadStoreProducts();},15000);
+};
