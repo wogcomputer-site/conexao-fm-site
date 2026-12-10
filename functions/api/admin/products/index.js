@@ -3,7 +3,7 @@ import { requirePermission } from "../../../_lib/admin.js";
 
 const clean = (value, max = 500) => String(value ?? "").trim().slice(0, max);
 const slugify = value => clean(value, 180).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 160);
-const validImage = value => !value || /^https:\/\//i.test(value) || (/^\/api\/media\?key=/.test(value) && /\.(jpg|png|webp|gif)$/i.test(value));
+const validImage = value => !value || /^https:\/\//i.test(value) || /^\/api\/media\?key=[^\s]+$/i.test(value);
 const validPaymentUrl = value => !value || /^https:\/\//i.test(value);
 
 export async function onRequestGet({ request, env }) {
@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env }) {
   const requestedActive = body.active === true || body.active === 1;
   if (name.length < 2 || !slug || category.length < 2 || !Number.isSafeInteger(price) || price < 0 ||
       !Number.isSafeInteger(stock) || stock < 0 || !validImage(image) || !validPaymentUrl(payment) || images.some(value => !validImage(value))) {
-    return json({ ok: false, error: "Confira nome, categoria, preço, estoque e imagem do produto." }, 400);
+    return json({ ok: false, error: "Confira nome, categoria, preço, estoque e os links das imagens." }, 400);
   }
   const active = requestedActive && stock > 0 ? 1 : 0;
   const id = crypto.randomUUID();
@@ -76,7 +76,7 @@ export async function onRequestPatch({ request, env }) {
   const requestedActive = body.active === undefined ? old.active === 1 : (body.active === true || body.active === 1);
   if (name.length < 2 || !slug || category.length < 2 || !Number.isSafeInteger(price) || price < 0 ||
       !Number.isSafeInteger(stock) || stock < 0 || !validImage(image) || !validPaymentUrl(payment) || images.some(value => !validImage(value))) {
-    return json({ ok: false, error: "Dados inválidos. Confira nome, categoria, preço, estoque e imagem." }, 400);
+    return json({ ok: false, error: "Dados inválidos. Confira nome, categoria, preço, estoque e os links das imagens." }, 400);
   }
   const active = requestedActive && stock > 0 ? 1 : 0;
   try {
