@@ -33,7 +33,7 @@ export async function onRequestPost({ request, env }) {
   const images = Array.isArray(body.images) ? body.images.slice(0, 5).map(value => clean(value, 1000)) : [];
   const requestedActive = body.active === true || body.active === 1;
   if (name.length < 2 || !slug || category.length < 2 || !Number.isSafeInteger(price) || price < 0 ||
-      !Number.isSafeInteger(stock) || stock < 0 || !validImage(image) || !validPaymentUrl(payment) || images.some(value => !validImage(value))) {
+      !Number.isSafeInteger(stock) || stock < 0 || !validImage(image) || !validPaymentUrl(payment) || (images.length > 0 && images.length < 3) || images.some(value => !validImage(value))) {
     return json({ ok: false, error: "Confira nome, categoria, preço, estoque e imagem do produto." }, 400);
   }
   const active = requestedActive && stock > 0 ? 1 : 0;
