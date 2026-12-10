@@ -1,5 +1,5 @@
-import { json, sameOrigin } from "../../../../_lib/http.js";
-import { requirePermission } from "../../../../_lib/admin.js";
+import { json, sameOrigin } from "../../../_lib/http.js";
+import { requirePermission } from "../../../_lib/admin.js";
 
 export async function onRequestGet({ request, env }) {
   const access = await requirePermission(request, env, "requests");
