@@ -20,6 +20,42 @@ async function api(path, options = {}) {
   if (!response.ok) throw new Error(data.error || `Falha na solicitação (${response.status}).`);
   return data;
 }
+
+const uploadTasks = new Map();
+async function uploadMedia(file, scope) {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("scope", scope);
+  const response = await fetch("/api/admin/media/upload", { method: "POST", credentials: "same-origin", cache: "no-store", body: form });
+  let data = {};
+  try { data = await response.json(); } catch {}
+  if (!response.ok) throw new Error(data.error || `Falha no envio (${response.status}).`);
+  return data;
+}
+function bindMediaUpload(fileSelector, targetSelector, statusSelector, scope, taskKey) {
+  const input = $(fileSelector), target = $(targetSelector), status = $(statusSelector);
+  if (!input || !target || !status) return;
+  input.addEventListener("change", () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    status.textContent = "Enviando arquivo ao armazenamento seguro…";
+    status.className = "upload-status";
+    const task = uploadMedia(file, scope).then(result => {
+      target.value = result.url;
+      status.textContent = "Arquivo armazenado no R2 e vinculado ao cadastro.";
+      status.className = "upload-status success";
+    }).catch(error => {
+      status.textContent = error.message;
+      status.className = "upload-status error";
+      throw error;
+    }).finally(() => uploadTasks.delete(taskKey));
+    uploadTasks.set(taskKey, task);
+  });
+}
+async function waitForUploads(keys) {
+  const tasks = keys.map(key => uploadTasks.get(key)).filter(Boolean);
+  if (tasks.length) await Promise.all(tasks);
+}
 function showLogin() {
   loginView.hidden = false; appView.hidden = true; sideNav.hidden = true; userArea.hidden = true;
   loginForm.hidden = false; bootstrapForm.hidden = true;
@@ -106,7 +142,7 @@ async function loadRequests() {
   } catch(error) { const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=7;cell.textContent=error.message;row.append(cell);body.append(row); }
 }
 let cachedPosts = [];
-function resetContentForm() { const form=$("#contentForm"); form.reset(); form.elements.id.value=""; $("#contentFormWrap").hidden=true; }
+function resetContentForm() { const form=$("#contentForm"); form.reset(); form.elements.id.value=""; $("#contentFormWrap").hidden=true; $("#coverUploadStatus").textContent="JPG, PNG, WebP ou GIF · até 12 MB."; $("#mediaUploadStatus").textContent="MP3, M4A, OGG, MP4, WebM ou PDF, conforme os limites do sistema."; }
 function fillContentForm(post) {
   const form=$("#contentForm"); form.elements.id.value=post.id||"";
   ["title","slug","content_type","status","summary","body","cover_url","media_url"].forEach(key=>{form.elements[key].value=post[key]||"";});
@@ -127,7 +163,7 @@ async function loadContent() {
     if(!cachedPosts.length){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent="Nenhum conteúdo cadastrado.";row.append(cell);body.append(row);}
   } catch(error){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent=error.message;row.append(cell);body.append(row);}
 }
-function resetSponsorForm(){const f=$("#sponsorForm");f.reset();f.elements.id.value="";f.elements.contract_value.value="0";f.elements.display_order.value="0";$("#sponsorFormWrap").hidden=true;}
+function resetSponsorForm(){const f=$("#sponsorForm");f.reset();f.elements.id.value="";f.elements.contract_value.value="0";f.elements.display_order.value="0";$("#sponsorFormWrap").hidden=true;$("#logoUploadStatus").textContent="JPG, PNG, WebP ou GIF · até 12 MB."; }
 function fillSponsorForm(s){const f=$("#sponsorForm");f.elements.id.value=s.id;["name","logo_url","website_url","tier","status","starts_at","ends_at","display_order","contact_name","contact_email","contact_phone","description","contract_notes"].forEach(k=>f.elements[k].value=s[k]??"");f.elements.contract_value.value=(Number(s.contract_value_cents||0)/100).toFixed(2);f.elements.deliverables.value=(s.deliverables||[]).join("\n");$("#sponsorFormWrap").hidden=false;f.elements.name.focus();}
 async function loadSponsors(){
  const body=$("#sponsorsTableBody");body.textContent="";
@@ -210,13 +246,16 @@ sideNav.addEventListener("click", event => {
 });
 $("#requestStatusFilter").addEventListener("change", loadRequests);
 $("#newSponsorButton").addEventListener("click",()=>{resetSponsorForm();$("#sponsorFormWrap").hidden=false;$("#sponsorForm").elements.name.focus();});
+bindMediaUpload('#sponsorForm input[name="logo_file"]','#sponsorForm input[name="logo_url"]',"#logoUploadStatus","sponsors","sponsor-logo");
+bindMediaUpload('#contentForm input[name="cover_file"]','#contentForm input[name="cover_url"]',"#coverUploadStatus","content","content-cover");
+bindMediaUpload('#contentForm input[name="media_file"]','#contentForm input[name="media_url"]',"#mediaUploadStatus","content","content-media");
 $("#cancelSponsorButton").addEventListener("click",resetSponsorForm);
 $("#sponsorsTableBody").addEventListener("click",event=>{const b=event.target.closest(".sponsor-edit");if(!b)return;const s=cachedSponsors.find(x=>x.id===b.dataset.id);if(s)fillSponsorForm(s);});
 $("#sponsorForm").addEventListener("submit",async event=>{
  event.preventDefault();const f=event.currentTarget,button=f.querySelector('button[type="submit"]');button.disabled=true;const d=new FormData(f),id=String(d.get("id")||"");
  const value=Math.round(Number(d.get("contract_value")||0)*100);
  const payload={name:d.get("name"),logo_url:d.get("logo_url"),website_url:d.get("website_url"),tier:d.get("tier"),status:d.get("status"),contract_value_cents:value,starts_at:d.get("starts_at"),ends_at:d.get("ends_at"),display_order:Number(d.get("display_order")||0),contact_name:d.get("contact_name"),contact_email:d.get("contact_email"),contact_phone:d.get("contact_phone"),description:d.get("description"),deliverables:String(d.get("deliverables")||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),contract_notes:d.get("contract_notes")};
- try{await api("/api/admin/sponsors",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});message($("#sponsorsMessage"),id?"Patrocinador atualizado.":"Patrocinador cadastrado.","success");resetSponsorForm();await loadSponsors();}
+ try{await waitForUploads(["sponsor-logo"]);payload.logo_url=d.get("logo_url");await api("/api/admin/sponsors",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});message($("#sponsorsMessage"),id?"Patrocinador atualizado.":"Patrocinador cadastrado.","success");resetSponsorForm();await loadSponsors();}
  catch(e){message($("#sponsorsMessage"),e.message,"error");}
  finally{button.disabled=false;}
 });
@@ -228,7 +267,7 @@ $("#contentForm").addEventListener("submit",async event=>{
   const data=new FormData(form),id=String(data.get("id")||"");
   const payload={title:data.get("title"),slug:data.get("slug"),content_type:data.get("content_type"),status:data.get("status"),summary:data.get("summary"),body:data.get("body"),cover_url:data.get("cover_url"),media_url:data.get("media_url"),scheduled_at:data.get("scheduled_at")};
   if(!payload.slug)delete payload.slug;
-  try{await api(id?"/api/admin/content":"/api/admin/content",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});message($("#contentMessage"),id?"Conteúdo atualizado.":"Conteúdo cadastrado.","success");resetContentForm();await loadContent();}
+  try{await waitForUploads(["content-cover","content-media"]);payload.cover_url=data.get("cover_url");payload.media_url=data.get("media_url");await api(id?"/api/admin/content":"/api/admin/content",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});message($("#contentMessage"),id?"Conteúdo atualizado.":"Conteúdo cadastrado.","success");resetContentForm();await loadContent();}
   catch(error){message($("#contentMessage"),error.message,"error");}
   finally{button.disabled=false;}
 });
