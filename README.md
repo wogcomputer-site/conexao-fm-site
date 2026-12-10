@@ -95,3 +95,15 @@ Nenhuma dessas integrações será declarada concluída sem teste real server-si
 - O status `active` e as datas de vigência determinam a exibição pública.
 - Os valores contratuais são dados internos e não são expostos pela API pública.
 - A cota define a hierarquia visual; o contrato e o plano de mídia devem definir as entregas efetivamente prometidas.
+
+\n## Armazenamento de mídia R2 — Preview
+- Bucket de homologação: `conexao-fm-media-preview`.
+- Binding exclusivo do ambiente Preview: `MEDIA`.
+- Upload autenticado: `POST /api/admin/media/upload` (multipart: campos `file` e `scope`).
+- Escopos autorizados: `content`, `products` e `sponsors`; cada envio exige a permissão correspondente.
+- Entrega: `GET /api/media?key=...`; o bucket permanece privado e não possui listagem pública.
+- Formatos: JPG, PNG, WebP, GIF, MP3, M4A, OGG, MP4, WebM e PDF, com validação de assinatura e limites por tipo.
+- A rota de entrega suporta solicitações HTTP Range para reprodução e busca em mídia compatível.
+- Os formulários de conteúdo e patrocinadores podem enviar arquivos diretamente ao R2; as URLs internas são gravadas nos registros existentes.
+- Configurar o binding `MEDIA` no ambiente Preview do Cloudflare Pages apontando para o bucket acima. Não criar binding no Production.
+- O endpoint `/api/health` informa se o binding R2 está presente, sem expor credenciais.
