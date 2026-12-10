@@ -125,3 +125,10 @@ Nenhuma dessas integrações será declarada concluída sem teste real server-si
 - Estoque igual a 0: o botão COMPRAR informa que o produto está indisponível e não abre link de pagamento.
 - Produto com estoque, mas sem link de pagamento cadastrado: o cliente recebe aviso de que a compra ainda não foi configurada.
 - O fluxo usa link externo de pagamento; não cria pedido, reserva estoque nem confirma pagamento no D1.
+
+## Galeria e visualização detalhada de produtos — Preview
+- A migration `0004_product_gallery.sql` adiciona `products.images_json` para armazenar até cinco imagens por produto; aplicar exclusivamente no D1 Preview após confirmar as migrations anteriores.
+- No painel administrativo, o cadastro/edição permite enviar de três a cinco imagens por produto ao R2; a primeira imagem é utilizada como capa do cartão.
+- Na Loja pública, clicar no cartão abre uma visualização detalhada com descrição, preço, estoque e galeria; as miniaturas permitem alternar entre as imagens.
+- O botão COMPRAR permanece dentro dos detalhes e mantém a regra de estoque e link externo HTTPS já implementada.
+- O bucket R2 continua privado; as imagens são entregues pela rota autenticada/pública de mídia já existente, sem expor listagem do bucket.
