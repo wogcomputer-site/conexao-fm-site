@@ -65,7 +65,7 @@ Nenhuma dessas integrações será declarada concluída sem teste real server-si
 
 ## Histórico
 ### v1.1.1 — fundação administrativa em homologação
-- Criada a base D1 inicial com sete tabelas e índices.
+- Criada a base D1 inicial com oito tabelas e índices.
 - Adicionada a configuração inicial do Pages/Functions.
 - Implementados endpoints de autenticação, sessão e criação protegida do superadministrador.
 - Criado o esqueleto visual da Central de Operações.
