@@ -172,13 +172,18 @@ async function loadContent() {
 
 function resetProductForm() {
   const form=$("#productForm"); form.reset(); form.elements.id.value="";
-  form.elements.price.value="0"; form.elements.stock.value="0";
-  uploadTasks.delete("product-image"); $("#productFormWrap").hidden=true;
-  $("#productUploadStatus").textContent="JPG, PNG, WebP ou GIF · até 12 MB.";
+  form.elements.price.value="0"; form.elements.stock.value="0"; form.elements.images_json.value="[]";
+  uploadTasks.delete("product-gallery"); $("#productFormWrap").hidden=true;
+  $("#productUploadStatus").textContent="Selecione de 3 a 5 fotos. JPG, PNG, WebP ou GIF · até 12 MB por imagem. A primeira será a capa.";
+  $("#productGalleryCurrent").textContent="";
 }
 function fillProductForm(product) {
   const form=$("#productForm"); form.elements.id.value=product.id;
   ["name","slug","category","description","image_url","payment_url"].forEach(key=>form.elements[key].value=product[key]||"");
+  let images=[]; try { images=JSON.parse(product.images_json||"[]"); } catch {}
+  if(!Array.isArray(images)) images=[]; if(!images.length && product.image_url) images=[product.image_url];
+  form.elements.images_json.value=JSON.stringify(images.slice(0,5));
+  $("#productGalleryCurrent").textContent=images.length ? images.length+" imagem(ns) já vinculada(s). Selecione novas fotos para substituir a galeria." : "Nenhuma imagem cadastrada.";
   form.elements.price.value=(Number(product.price_cents||0)/100).toFixed(2);
   form.elements.stock.value=String(product.stock??0);
   form.elements.active.checked=product.active===1 && Number(product.stock)>0;
@@ -300,7 +305,23 @@ $("#sponsorForm").addEventListener("submit",async event=>{
 
 $("#newProductButton").addEventListener("click",()=>{resetProductForm();$("#productFormWrap").hidden=false;$("#productForm").elements.name.focus();});
 $("#cancelProductButton").addEventListener("click",resetProductForm);
-bindMediaUpload('#productForm input[name="image_file"]','#productForm input[name="image_url"]',"#productUploadStatus","products","product-image");
+$("#productForm input[name='gallery_files']").addEventListener("change", () => {
+  const input=$("#productForm input[name='gallery_files']");
+  const files=[...(input.files||[])], status=$("#productUploadStatus");
+  if(!files.length) return;
+  if(files.length>5){status.textContent="Selecione no máximo cinco imagens.";status.className="upload-status error";return;}
+  status.textContent="Enviando "+files.length+" imagem(ns) ao R2…";status.className="upload-status";
+  const task=(async()=>{
+    const uploaded=[];
+    for(const file of files){const result=await uploadMedia(file,"products");uploaded.push(result.url);}
+    $("#productForm").elements.images_json.value=JSON.stringify(uploaded);
+    $("#productForm").elements.image_url.value=uploaded[0]||"";
+    $("#productGalleryCurrent").textContent=uploaded.length+" imagem(ns) enviada(s) e pronta(s) para salvar.";
+    status.textContent="Galeria enviada ao R2 com sucesso.";status.className="upload-status success";
+    return {ok:true};
+  })().catch(error=>{status.textContent=error.message;status.className="upload-status error";return {ok:false,error};});
+  uploadTasks.set("product-gallery",task);
+});
 $("#productsTableBody").addEventListener("click",event=>{const button=event.target.closest(".product-edit");if(!button)return;const product=cachedProducts.find(item=>item.id===button.dataset.id);if(product)fillProductForm(product);});
 $("#productForm").addEventListener("submit",async event=>{
   event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]');button.disabled=true;
@@ -308,7 +329,7 @@ $("#productForm").addEventListener("submit",async event=>{
   const payload={name:data.get("name"),slug:data.get("slug"),category:data.get("category"),description:data.get("description"),price_cents:Math.round(Number(data.get("price")||0)*100),stock:Number(data.get("stock")||0),image_url:data.get("image_url"),payment_url:data.get("payment_url"),active:form.elements.active.checked};
   if(!payload.slug)delete payload.slug;
   try{
-    await waitForUploads(["product-image"]);payload.image_url=form.elements.image_url.value;
+    await waitForUploads(["product-gallery"]);payload.image_url=form.elements.image_url.value;payload.images=JSON.parse(form.elements.images_json.value||"[]");
     const result=await api("/api/admin/products",{method:id?"PATCH":"POST",body:JSON.stringify(id?{...payload,id}:payload)});
     message($("#productsMessage"),result.message|| (id?"Produto atualizado.":"Produto cadastrado."),"success");
     resetProductForm();await loadProducts();await loadOverview();
