@@ -76,11 +76,20 @@ function initializePageContent() {
   const form = $("#requestForm");
   if (form && !form.dataset.bound) {
     form.dataset.bound = "true";
-    form.addEventListener("submit", event => {
+    form.addEventListener("submit", async event => {
       event.preventDefault();
-      const data = new FormData(form);
-      const lines = ["Olá, Rádio Conexão FM! Quero participar da programação.", `Tipo: ${data.get("tipo")}`, `Nome: ${data.get("nome")}`, `Cidade/UF: ${data.get("cidade") || "Não informado"}`, `WhatsApp: ${data.get("telefone") || "Não informado"}`, `Mensagem: ${data.get("mensagem")}`];
-      window.open(`https://wa.me/5527996660570?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+      const button=form.querySelector('button[type="submit"]');
+      const status=$("#requestFormMessage"); button.disabled=true;
+      status.textContent="Enviando sua participação…";
+      const data=new FormData(form);
+      const payload={type:data.get("tipo"),name:data.get("nome"),city:data.get("cidade"),contact:data.get("telefone"),message:data.get("mensagem"),consent:data.get("consent")==="yes",website:data.get("website")};
+      try {
+        const response=await fetch("/api/participation",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok) throw new Error(result.error || "Não foi possível enviar sua solicitação.");
+        form.reset(); status.textContent=result.message || "Solicitação recebida com sucesso."; status.className="message success";
+      } catch(error) { status.textContent=error.message; status.className="message error"; }
+      finally { button.disabled=false; }
     });
   }
   const share = $("#shareButton");
