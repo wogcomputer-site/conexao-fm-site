@@ -44,17 +44,22 @@ function bindMediaUpload(fileSelector, targetSelector, statusSelector, scope, ta
       target.value = result.url;
       status.textContent = "Arquivo armazenado no R2 e vinculado ao cadastro.";
       status.className = "upload-status success";
+      return { ok: true };
     }).catch(error => {
       status.textContent = error.message;
       status.className = "upload-status error";
-      throw error;
-    }).finally(() => uploadTasks.delete(taskKey));
+      return { ok: false, error };
+    });
+
     uploadTasks.set(taskKey, task);
   });
 }
 async function waitForUploads(keys) {
-  const tasks = keys.map(key => uploadTasks.get(key)).filter(Boolean);
-  if (tasks.length) await Promise.all(tasks);
+  const pending = keys.map(key => [key, uploadTasks.get(key)]).filter(([, task]) => task);
+  const results = await Promise.all(pending.map(([, task]) => task));
+  const failed = results.find(result => !result.ok);
+  if (failed) throw failed.error;
+  pending.forEach(([key]) => uploadTasks.delete(key));
 }
 function showLogin() {
   loginView.hidden = false; appView.hidden = true; sideNav.hidden = true; userArea.hidden = true;
@@ -142,7 +147,7 @@ async function loadRequests() {
   } catch(error) { const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=7;cell.textContent=error.message;row.append(cell);body.append(row); }
 }
 let cachedPosts = [];
-function resetContentForm() { const form=$("#contentForm"); form.reset(); form.elements.id.value=""; $("#contentFormWrap").hidden=true; $("#coverUploadStatus").textContent="JPG, PNG, WebP ou GIF · até 12 MB."; $("#mediaUploadStatus").textContent="MP3, M4A, OGG, MP4, WebM ou PDF, conforme os limites do sistema."; }
+function resetContentForm() { const form=$("#contentForm"); form.reset(); form.elements.id.value=""; uploadTasks.delete("content-cover"); uploadTasks.delete("content-media"); $("#contentFormWrap").hidden=true; $("#coverUploadStatus").textContent="JPG, PNG, WebP ou GIF · até 12 MB."; $("#mediaUploadStatus").textContent="MP3, M4A, OGG, MP4, WebM ou PDF, conforme os limites do sistema."; }
 function fillContentForm(post) {
   const form=$("#contentForm"); form.elements.id.value=post.id||"";
   ["title","slug","content_type","status","summary","body","cover_url","media_url"].forEach(key=>{form.elements[key].value=post[key]||"";});
@@ -163,7 +168,7 @@ async function loadContent() {
     if(!cachedPosts.length){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent="Nenhum conteúdo cadastrado.";row.append(cell);body.append(row);}
   } catch(error){const row=document.createElement("tr"),cell=document.createElement("td");cell.colSpan=5;cell.textContent=error.message;row.append(cell);body.append(row);}
 }
-function resetSponsorForm(){const f=$("#sponsorForm");f.reset();f.elements.id.value="";f.elements.contract_value.value="0";f.elements.display_order.value="0";$("#sponsorFormWrap").hidden=true;$("#logoUploadStatus").textContent="JPG, PNG, WebP ou GIF · até 12 MB."; }
+function resetSponsorForm(){const f=$("#sponsorForm");f.reset();f.elements.id.value="";uploadTasks.delete("sponsor-logo");f.elements.contract_value.value="0";f.elements.display_order.value="0";$("#sponsorFormWrap").hidden=true;$("#logoUploadStatus").textContent="JPG, PNG, WebP ou GIF · até 12 MB."; }
 function fillSponsorForm(s){const f=$("#sponsorForm");f.elements.id.value=s.id;["name","logo_url","website_url","tier","status","starts_at","ends_at","display_order","contact_name","contact_email","contact_phone","description","contract_notes"].forEach(k=>f.elements[k].value=s[k]??"");f.elements.contract_value.value=(Number(s.contract_value_cents||0)/100).toFixed(2);f.elements.deliverables.value=(s.deliverables||[]).join("\n");$("#sponsorFormWrap").hidden=false;f.elements.name.focus();}
 async function loadSponsors(){
  const body=$("#sponsorsTableBody");body.textContent="";
