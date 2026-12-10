@@ -1,4 +1,4 @@
-import { json } from "../../_lib/http.js";
+import { json } from "../_lib/http.js";
 
 export async function onRequestGet({ env }) {
   if (!env.DB) return json({ ok: false, error: "Catálogo temporariamente indisponível." }, 503);
