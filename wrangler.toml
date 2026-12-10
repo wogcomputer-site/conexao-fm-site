@@ -2,10 +2,14 @@ name = "conexao-fm-site"
 compatibility_date = "2026-12-10"
 pages_build_output_dir = "."
 
-# O banco de homologação fica disponível somente nas implantações Preview.
-# A configuração Production permanece sem binding D1.
+# D1 e R2 são vinculados exclusivamente ao ambiente Preview.
+# Não configurar bindings equivalentes em Production nesta etapa.
 
 [[env.preview.d1_databases]]
 binding = "DB"
 database_name = "conexao-fm-db"
 database_id = "a7d6a944-ac80-4412-9b7a-a5c326eb7ea2"
+
+[[env.preview.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "conexao-fm-media-preview"
