@@ -133,6 +133,7 @@ function initializeStoreModule() {
 function initializePageContent() {
   loadPublicContent();
   initializeStoreModule();
+  if (window.initProgrammingPage) window.initProgrammingPage();
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
   const form = $("#requestForm");
