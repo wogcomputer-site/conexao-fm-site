@@ -1,6 +1,7 @@
-(() => {
+window.initProgrammingPage = function initProgrammingPage() {
   const root = document.querySelector("#weeklySchedule");
-  if (!root) return;
+  if (!root || root.dataset.loaded === "true") return;
+  root.dataset.loaded = "true";
   const days = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
   const esc = value => String(value || "");
   async function load() {
@@ -63,4 +64,5 @@
     }
   }
   load();
-})();
+};
+window.initProgrammingPage();
