@@ -1,9 +1,10 @@
-# Rádio Conexão FM — v1.1.1 (homologação)
+# Rádio Conexão FM — v1.1.2 (homologação)
 
 Expansão digital da Rádio Conexão FM: site institucional, player público, participação comunitária, conteúdo editorial, parceiros e loja.
 
 ## Regras de desenvolvimento
-- Toda implementação desta etapa ocorre na branch v1.1.1.
+- Toda implementação desta etapa ocorre na branch v1.1.2.
+- A branch v1.1.1 permanece preservada como base funcional anterior.
 - A branch main representa a versão institucional aprovada e não deve receber alterações desta homologação.
 - Não mesclar, fazer rebase ou promover para produção sem auditoria e aprovação explícita.
 - Preservar a identidade visual azul-marinho, azul luminoso e amarelo, além dos créditos institucionais existentes.
@@ -45,7 +46,7 @@ Não vincular o banco de homologação à Produção. Não aplicar migrations no
 ## Módulos planejados
 1. Gestão de usuários e permissões: cadastro, edição, ativação/desativação e redefinição de senha, sem exclusão física.
 2. Central de Operações e auditoria.
-3. Programação e integração controlada com AzuraCast.
+3. Programação integrada ao AzuraCast: associação de programas a playlists e agendamentos reais.
 4. Moderação de pedidos de música, oração e testemunhos.
 5. Conteúdo editorial, vídeos e podcasts.
 6. Patrocinadores, publicidade e catálogo comercial.
@@ -132,3 +133,49 @@ Nenhuma dessas integrações será declarada concluída sem teste real server-si
 - Na Loja pública, clicar no cartão abre uma visualização detalhada com descrição, preço, estoque e galeria; as miniaturas permitem alternar entre as imagens.
 - O botão COMPRAR permanece dentro dos detalhes e mantém a regra de estoque e link externo HTTPS já implementada.
 - O bucket R2 continua privado; as imagens são entregues pela rota autenticada/pública de mídia já existente, sem expor listagem do bucket.
+
+
+## v1.1.2 — Programação integrada ao AzuraCast
+
+### Objetivo
+Conectar a grade institucional cadastrada no painel ao mecanismo real de playlists e agendamentos do AzuraCast, mantendo uma única fonte de execução musical.
+
+### Comportamento esperado
+- A grade do site continua sendo a informação pública sobre programas, apresentadores e horários.
+- Cada programa poderá ser associado a uma playlist existente na estação AzuraCast.
+- O painel deverá consultar e apresentar playlists disponíveis, sem duplicar a biblioteca de áudio.
+- O administrador poderá habilitar/desabilitar a associação e revisar os horários antes de sincronizar.
+- A execução musical continuará sob responsabilidade do AutoDJ/Liquidsoap do AzuraCast.
+- Alterações na grade institucional não deverão modificar a programação musical até que o administrador confirme a sincronização.
+- O painel deverá mostrar o estado da integração e o resultado da última sincronização.
+- O site público deverá apresentar o programa atual e o próximo programa, sem substituir os metadados reais de faixa fornecidos pelo Now Playing.
+
+### Segurança da integração
+- A API key do AzuraCast será armazenada somente como Secret no ambiente Preview.
+- A chave nunca será enviada ao navegador, ao HTML, ao JavaScript público, ao D1 ou aos logs.
+- As chamadas autenticadas ao AzuraCast serão feitas exclusivamente por Pages Functions server-side.
+- As rotas administrativas exigirão sessão válida e permissão `streaming`.
+- A primeira etapa da integração será somente leitura (consulta de estação e playlists).
+- Escritas de agendamento serão implementadas somente após validar os endpoints da instalação AzuraCast 0.24.1 e com confirmação explícita do administrador.
+- Nenhuma alteração automática será feita na programação musical existente durante a homologação.
+
+### Configuração pendente para Preview
+Criar como Secrets/variáveis protegidas do ambiente Preview, após validar a URL e os endpoints da instalação:
+- `AZURACAST_BASE_URL`
+- `AZURACAST_API_KEY`
+- `AZURACAST_STATION_ID`
+
+Não registrar valores desses segredos no repositório, no D1, em capturas de tela ou em mensagens.
+
+### Dependência de validação
+A documentação da API da própria instalação AzuraCast deve ser consultada em `/api` (ou na documentação OpenAPI exibida pela instalação), pois os endpoints e recursos disponíveis devem corresponder à versão instalada. Não presumir que os endpoints da documentação da versão mais recente sejam idênticos ao AzuraCast 0.24.1.
+
+### Critérios de aceite
+1. O painel consulta playlists reais do AzuraCast sem expor a API key.
+2. O administrador consegue associar uma playlist existente a um programa.
+3. O painel apresenta claramente a diferença entre grade pública e execução real.
+4. A sincronização exige confirmação explícita e registra auditoria.
+5. Uma alteração de grade sem sincronização não afeta o AutoDJ.
+6. O site exibe programa atual/próximo com base na grade publicada.
+7. O player continua tocando durante a navegação interna.
+8. A homologação não altera o ambiente de produção nem a branch main.
