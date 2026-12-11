@@ -15,6 +15,7 @@
       <button class="nav-item active" data-view="overview">▦ <span>Visão geral</span></button>
       <button class="nav-item" data-view="requests">♡ <span>Participações</span></button>
       <button class="nav-item" data-view="content">▤ <span>Conteúdo editorial</span></button>
+      <button class="nav-item" data-view="streaming">♫ <span>Programação</span></button>
       <button class="nav-item" data-view="products">▣ <span>Produtos</span></button>
       <button class="nav-item" data-view="sponsors">✦ <span>Patrocinadores</span></button>
       <button class="nav-item" data-view="users">♙ <span>Usuários e permissões</span></button>
@@ -145,6 +146,27 @@
           <div class="table-wrap"><table class="users-table"><thead><tr><th>Marca</th><th>Cota</th><th>Contrato</th><th>Vigência</th><th>Situação</th><th>Ações</th></tr></thead><tbody id="sponsorsTableBody"><tr><td colspan="6">Carregando patrocinadores…</td></tr></tbody></table></div>
         </div>
       </section>
+      <section id="programmingView" class="view" hidden>
+        <div class="panel user-panel">
+          <div class="user-panel-head"><div><span class="eyebrow">GRADE DA RÁDIO</span><h2>Programação semanal</h2><p>Cadastre os programas e horários exibidos no site público. A execução musical continua sob controle do AzuraCast.</p></div><button id="newProgrammingButton" class="btn btn-primary" type="button">NOVO PROGRAMA</button></div>
+          <p id="programmingMessage" class="message" role="status"></p>
+          <div id="programmingFormWrap" class="content-form-wrap" hidden>
+            <form id="programmingForm" class="content-form">
+              <input type="hidden" name="id">
+              <label>Nome do programa<input name="title" required maxlength="140"></label>
+              <label>Apresentador<input name="host_name" maxlength="120"></label>
+              <label>Dia da semana<select name="weekday"><option value="0">Domingo</option><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option></select></label>
+              <label>Início<input name="start_time" type="time" required></label>
+              <label>Término<input name="end_time" type="time" required></label>
+              <label>Ordem de exibição<input name="display_order" type="number" min="0" max="9999" value="0"></label>
+              <label style="grid-column:1/-1">Descrição<textarea name="description" rows="3" maxlength="1000"></textarea></label>
+              <label class="active-toggle"><input name="active" type="checkbox" checked> Exibir na programação pública</label>
+              <div class="form-actions"><button class="btn btn-primary" type="submit">SALVAR PROGRAMA</button><button id="cancelProgrammingButton" class="btn btn-ghost" type="button">CANCELAR</button></div>
+            </form>
+          </div>
+          <div class="table-wrap"><table class="users-table"><thead><tr><th>Programa</th><th>Dia</th><th>Horário</th><th>Apresentador</th><th>Status</th><th>Ação</th></tr></thead><tbody id="programmingTableBody"><tr><td colspan="6">Carregando programação…</td></tr></tbody></table></div>
+        </div>
+      </section>
       <section id="usersView" class="view" hidden>
         <div class="panel user-panel">
           <div class="user-panel-head"><div><span class="eyebrow">ACESSO E SEGURANÇA</span><h2>Usuários e permissões</h2><p>Cadastre a equipe e limite o acesso conforme as responsabilidades.</p></div><button id="newUserButton" class="btn btn-primary" type="button">NOVO USUÁRIO</button></div>
@@ -178,4 +200,5 @@
   </main>
 </div>
 <script src="admin.js?v=1.1.1-gallery-2"></script>
+<script src="programming-admin.js?v=1.1.1"></script>
 </body></html>
