@@ -8,7 +8,8 @@ const REQUIRED_COLUMNS = Object.freeze({
   editorial_posts: ["id", "title", "slug", "body", "content_type", "status", "scheduled_at", "published_at"],
   products: ["id", "name", "slug", "category", "price_cents", "stock", "image_url", "active", "payment_url", "images_json"],
   sponsors: ["id", "name", "logo_url", "display_order", "active", "starts_at", "ends_at", "tier", "contract_value_cents", "status", "contact_name", "contact_email", "contact_phone", "deliverables_json", "contract_notes"],
-  audit_logs: ["id", "actor_user_id", "action", "entity_type", "entity_id", "details_json", "created_at"]
+  audit_logs: ["id", "actor_user_id", "action", "entity_type", "entity_id", "details_json", "created_at"],
+  programming_slots: ["id", "title", "description", "host_name", "weekday", "start_time", "end_time", "active", "display_order", "created_by", "updated_by"]
 });
 
 export async function onRequestGet({ env }) {
