@@ -124,3 +124,104 @@ body{padding-bottom:0!important}
  .header-radio-copy small{font-size:6px;max-width:112px}
 }
 @media(max-width:380px){.header-radio-player{max-width:140px}.header-radio-copy small{max-width:90px}}
+
+
+/* v1.1.1 — acesso restrito ao painel administrativo */
+.site-header nav .admin-access{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  margin-left:2px;
+  padding:7px 9px;
+  border:1px solid rgba(255,196,0,.42);
+  border-radius:6px;
+  color:#ffc400;
+  background:rgba(255,196,0,.07);
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.site-header nav .admin-access:hover{
+  color:#ffda55;
+  background:rgba(255,196,0,.15);
+  border-color:#ffc400;
+  transform:translateY(-1px);
+}
+.admin-access svg{
+  display:block;
+  width:19px;
+  height:19px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.admin-access-label{
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:.65px;
+  white-space:nowrap;
+}
+@media(max-width:700px){
+  .site-header nav .admin-access{
+    align-self:flex-start;
+    margin:10px 0 0;
+    padding:9px 11px;
+  }
+  .admin-access svg{width:20px;height:20px}
+  .admin-access-label{font-size:9px}
+}
+
+.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.news-card{overflow:hidden;background:#0d2145;border:1px solid #1d3e6b;border-radius:10px;transition:transform .2s,border-color .2s}.news-card:hover{transform:translateY(-4px);border-color:#00a9ec}.news-card>a{display:block;height:100%}.news-card img,.news-card-placeholder{width:100%;height:190px;object-fit:cover}.news-card-placeholder{display:grid;place-items:center;background:linear-gradient(135deg,#123d78,#07142f);font-family:'Barlow Condensed';font-size:25px;color:#ffc400}.news-card-content{padding:18px}.news-type{font-size:9px;font-weight:800;letter-spacing:1.5px;color:#ffc400}.news-card h3{font-family:'Barlow Condensed';font-size:24px;line-height:1.1;margin:8px 0}.news-card p{font-size:11px;color:#b8c7df}.news-card small{font-size:9px;color:#8299bb}.editorial-more{text-align:center;margin-top:28px}.loading-copy{color:#b8c7df;text-align:center;padding:20px}.news-detail-wrap{max-width:900px}.news-detail{max-width:800px;margin:28px auto}.news-detail h1{font-size:clamp(36px,6vw,62px);margin:14px 0}.news-detail-summary{font-size:17px;color:#c4d4ec}.news-detail-cover{width:100%;max-height:480px;object-fit:cover;border-radius:12px;margin:24px 0}.news-detail-body{font-size:15px;line-height:1.9;color:#d7e2f3}.news-detail-body p{margin:0 0 18px}.news-detail-media{margin:20px 0}.partner-intro{text-align:center;max-width:700px;margin:0 auto 35px}.partner-intro p{color:#b8c7df}.partners-page-grid,.sponsor-strip{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap}.sponsor-logo-card{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:18px;background:#10264a;border:1px solid #28466d;border-radius:9px;min-width:145px;max-width:210px;flex:1}.sponsor-logo-card img{width:100%;height:65px;object-fit:contain}.sponsor-logo-card span{font-size:10px;color:#cbd9ed}.sponsor-logo-card.tier-gold{border-color:#d6a83d;box-shadow:0 0 24px #d6a83d22}.sponsor-logo-card.tier-silver{border-color:#8799b2}.sponsor-logo-card.tier-bronze{border-color:#a56e4b}.partner-cta{margin:50px auto 0;padding:40px 25px;text-align:center;background:linear-gradient(120deg,#0c2d60,#102348);border:1px solid #234878;border-radius:12px}.partner-cta>span{font-size:10px;letter-spacing:2px;color:#ffc400}.partner-cta h2{font-size:clamp(28px,4vw,42px)}.partner-cta p{color:#b8c7df}.text-link{color:#00c9ff;font-size:11px;font-weight:800}.sponsor-home{padding-top:20px;border-top:1px solid #17365f}.sponsor-strip .sponsor-logo-card{max-width:160px;min-width:120px;padding:12px}.sponsor-strip .sponsor-logo-card img{height:45px}
+@media(max-width:760px){.news-grid{grid-template-columns:1fr}.news-card img,.news-card-placeholder{height:210px}.sponsor-logo-card{min-width:120px}.news-detail-body{font-size:14px}}
+
+.sponsor-tier-block{margin:26px auto;max-width:980px;text-align:center}.sponsor-tier-label{display:block;margin-bottom:14px;font-size:10px;font-weight:800;letter-spacing:2px;color:#c6d5ed}.sponsor-gold-block .sponsor-tier-label{color:#e5b84b}.sponsor-gold-block .sponsor-logo-card{max-width:280px;min-width:220px;padding:24px;border:1px solid #d6a83d;box-shadow:0 10px 35px #d6a83d1a}.sponsor-gold-block .sponsor-logo-card img{height:90px}.sponsor-tier-block:not(.sponsor-gold-block):not(.sponsor-bronze-block) .sponsor-logo-card{max-width:190px}.sponsor-bronze-block .sponsor-logo-card{max-width:145px;min-width:105px;padding:10px}.sponsor-bronze-block .sponsor-logo-card img{height:38px}.partner-tier-section{margin:0 0 38px}.partner-tier-section>h2{text-align:left;font-size:26px;color:#e4b64c;border-bottom:1px solid #25456f;padding-bottom:10px}.partner-tier-section:nth-child(2)>h2{color:#bdc8d8}.partner-tier-section:nth-child(3)>h2{color:#c58a60}
+
+.store-product-card{min-height:100%;gap:9px;padding:14px}
+.store-product-image{width:100%;height:190px;object-fit:contain;background:#081a38;border-radius:5px}
+.store-product-category{color:var(--yellow);font-size:9px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+.store-product-name{font-size:15px;line-height:1.35}
+.store-product-description{margin:0;color:#b8c7df;font-size:11px;line-height:1.5;min-height:32px}
+.store-product-price{font-family:'Barlow Condensed',sans-serif;font-size:25px;font-weight:800;color:white}
+.store-stock{font-size:10px;font-weight:800}
+.store-stock.available{color:#75e6a2}
+.store-stock.unavailable{color:#ff9b9b}
+.store-buy-button{width:100%;border:0;border-radius:4px;padding:13px 16px;background:linear-gradient(100deg,var(--orange),var(--yellow));color:#08142d;font-size:11px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.store-buy-button:hover{filter:brightness(1.08)}
+.store-buy-button.unavailable{background:#34445f;color:#d6dfed}
+#storeNotice{margin-top:22px}
+@media(max-width:700px){.store-product-image{height:140px}.store-product-card{padding:10px}.store-product-name{font-size:13px}}
+
+/* v1.1.1 — detalhes do produto e galeria de imagens */
+.store-product-card{cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.store-product-card:hover,.store-product-card:focus-visible{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 12px 30px #0005;outline:none}
+.store-product-details-link{display:block;margin-top:4px;padding:9px 10px;border:1px solid #2b6698;border-radius:4px;text-align:center;color:#9edcff;font-size:9px;font-weight:900;letter-spacing:1px}
+.product-detail-modal[hidden]{display:none}
+.product-detail-modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:22px}
+.product-detail-backdrop{position:absolute;inset:0;background:rgba(1,7,20,.84);backdrop-filter:blur(5px)}
+.product-detail-panel{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:30px;width:min(920px,100%);max-height:calc(100vh - 44px);overflow:auto;padding:28px;background:linear-gradient(145deg,#102a58,#07152e);border:1px solid #2b5788;border-radius:12px;box-shadow:0 24px 80px #0009}
+.product-detail-close{position:absolute;top:10px;right:13px;z-index:2;width:38px;height:38px;border:1px solid #47688f;border-radius:50%;background:#081a38;color:#fff;font-size:25px;cursor:pointer}
+.product-detail-gallery{min-width:0}
+.product-detail-main-image{display:block;width:100%;height:390px;object-fit:contain;background:#06142d;border-radius:8px}
+.product-detail-thumbnails{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.product-detail-thumb{width:72px;height:72px;padding:4px;border:1px solid #355477;border-radius:6px;background:#06142d;cursor:pointer}
+.product-detail-thumb.active{border:2px solid var(--yellow)}
+.product-detail-thumb img{width:100%;height:100%;object-fit:contain}
+.product-detail-info{display:flex;flex-direction:column;align-items:flex-start;gap:13px;padding:35px 4px 4px}
+.product-detail-category{color:var(--yellow);font-size:10px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+.product-detail-info h2{margin:0;font-size:clamp(30px,4vw,42px);line-height:1.08}
+.product-detail-description{color:#c1d0e6;font-size:13px;line-height:1.7;white-space:pre-line}
+.product-detail-price{font-family:'Barlow Condensed',sans-serif;font-size:38px;color:#fff}
+.product-detail-stock{font-size:11px;font-weight:800}
+.product-detail-stock.available{color:#75e6a2}
+.product-detail-stock.unavailable{color:#ff9b9b}
+.product-detail-buy{margin-top:8px}
+@media(max-width:700px){
+ .product-detail-modal{padding:10px}
+ .product-detail-panel{grid-template-columns:1fr;gap:16px;padding:18px;max-height:calc(100vh - 20px)}
+ .product-detail-main-image{height:260px}
+ .product-detail-info{padding:4px 2px 8px;gap:9px}
+ .product-detail-info h2{font-size:30px;padding-right:30px}
+ .product-detail-price{font-size:32px}
+ .product-detail-thumb{width:60px;height:60px}
+}

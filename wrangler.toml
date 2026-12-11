@@ -1,0 +1,23 @@
+name = "conexao-fm-site"
+compatibility_date = "2026-12-10"
+pages_build_output_dir = "."
+
+# Recursos isolados por ambiente: Preview e Production.
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "conexao-fm-db"
+database_id = "a7d6a944-ac80-4412-9b7a-a5c326eb7ea2"
+
+[[env.preview.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "conexao-fm-media-preview"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "conexao-fm-db-production"
+database_id = "d5dd2899-e165-4eb4-bf7c-4881fd387808"
+
+[[env.production.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "conexao-fm-media-production"
